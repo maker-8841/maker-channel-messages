@@ -1,3 +1,6 @@
+<div align="center">
+<img src="./maker-banner.webp" width="100%" alt="MAKER BOY BLACK"/>
+</div>
 <div align="center"><img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&size=35&duration=2500&pause=700&color=00CFFF&center=true&vCenter=true&width=850&lines=MAKER+CHANNEL+MESSAGES;SMART+CHANNEL+AUTOMATION;SYSTEM+READY+FOR+THE+FUTURE" width="100%" />📡 MAKER CHANNEL MESSAGES
 
 NEXT-GENERATION WHATSAPP CHANNEL AUTOMATION
