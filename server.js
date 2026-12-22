@@ -1,4 +1,3 @@
-
 import express from "express";
 import helmet from "helmet";
 import dotenv from "dotenv";
@@ -12,6 +11,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_KEY = process.env.ADMIN_KEY || "";
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
+const BOT_URL = (process.env.BOT_URL || "").replace(/\/+$/, "");
+const BOT_API_KEY = process.env.BOT_API_KEY || "";
 const DATA_FILE = path.join(process.cwd(), "messages.json");
 
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -25,6 +26,7 @@ const DEFAULT_SETTINGS = {
 };
 
 let dataLock = Promise.resolve();
+const approvalLocks = new Set();
 
 async function readData() {
   try {
@@ -59,6 +61,7 @@ async function readData() {
         history: []
       };
     }
+
     throw error;
   }
 }
@@ -66,7 +69,12 @@ async function readData() {
 async function saveData(data) {
   const operation = dataLock.then(async () => {
     const tempFile = DATA_FILE + ".tmp";
-    await fs.writeFile(tempFile, JSON.stringify(data, null, 2));
+
+    await fs.writeFile(
+      tempFile,
+      JSON.stringify(data, null, 2)
+    );
+
     await fs.rename(tempFile, DATA_FILE);
   });
 
@@ -78,7 +86,9 @@ function adminOnly(req, res, next) {
   const key = req.get("x-admin-key") || "";
 
   if (!ADMIN_KEY || key !== ADMIN_KEY) {
-    return res.status(401).json({ error: "Admin key si sahihi." });
+    return res.status(401).json({
+      error: "Admin key si sahihi."
+    });
   }
 
   next();
@@ -87,13 +97,19 @@ function adminOnly(req, res, next) {
 // GitHub webhook lazima ipokee raw body kabla ya JSON parser.
 app.post(
   "/webhook/github",
-  express.raw({ type: "application/json", limit: "1mb" }),
+  express.raw({
+    type: "application/json",
+    limit: "1mb"
+  }),
   async (req, res) => {
     if (!WEBHOOK_SECRET) {
-      return res.status(503).json({ error: "Webhook secret haijawekwa." });
+      return res.status(503).json({
+        error: "Webhook secret haijawekwa."
+      });
     }
 
     const signature = req.get("x-hub-signature-256") || "";
+
     const expected = "sha256=" + crypto
       .createHmac("sha256", WEBHOOK_SECRET)
       .update(req.body)
@@ -102,8 +118,13 @@ app.post(
     const a = Buffer.from(signature);
     const b = Buffer.from(expected);
 
-    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-      return res.status(401).json({ error: "Invalid signature." });
+    if (
+      a.length !== b.length ||
+      !crypto.timingSafeEqual(a, b)
+    ) {
+      return res.status(401).json({
+        error: "Invalid signature."
+      });
     }
 
     try {
@@ -134,9 +155,14 @@ app.post(
         await saveData(data);
       }
 
-      res.json({ received: true, saved: true });
+      res.json({
+        received: true,
+        saved: true
+      });
     } catch {
-      res.status(400).json({ error: "Invalid webhook payload." });
+      res.status(400).json({
+        error: "Invalid webhook payload."
+      });
     }
   }
 );
@@ -173,17 +199,24 @@ app.get("/api/messages", adminOnly, async (req, res) => {
     const data = await readData();
     res.json(data.messages);
   } catch {
-    res.status(500).json({ error: "Imeshindwa kusoma ujumbe." });
+    res.status(500).json({
+      error: "Imeshindwa kusoma ujumbe."
+    });
   }
 });
 
 app.post("/api/messages", adminOnly, async (req, res) => {
   try {
     const text = String(req.body?.text || "").trim();
-    const title = String(req.body?.title || "MAKER CHANNEL MESSAGE").trim();
+
+    const title = String(
+      req.body?.title || "MAKER CHANNEL MESSAGE"
+    ).trim();
 
     if (!text) {
-      return res.status(400).json({ error: "Andika ujumbe kwanza." });
+      return res.status(400).json({
+        error: "Andika ujumbe kwanza."
+      });
     }
 
     const data = await readData();
@@ -192,7 +225,9 @@ app.post("/api/messages", adminOnly, async (req, res) => {
       data.settings.duplicate_protection &&
       data.messages.some(item => item.text === text)
     ) {
-      return res.status(409).json({ error: "Ujumbe huu tayari upo." });
+      return res.status(409).json({
+        error: "Ujumbe huu tayari upo."
+      });
     }
 
     const message = {
@@ -205,23 +240,39 @@ app.post("/api/messages", adminOnly, async (req, res) => {
     };
 
     data.messages.unshift(message);
+
     await saveData(data);
 
-    res.status(201).json({ success: true, message });
+    res.status(201).json({
+      success: true,
+      message
+    });
   } catch {
-    res.status(500).json({ error: "Imeshindwa kuhifadhi ujumbe." });
+    res.status(500).json({
+      error: "Imeshindwa kuhifadhi ujumbe."
+    });
   }
 });
 
-
+// APPROVE: Tuma ujumbe kupitia MAKER BOT kwenda WhatsApp Channel.
 app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
+  const messageId = req.params.id;
+
+  // Zuia maombi mawili ya Approve kwa wakati mmoja.
+  if (approvalLocks.has(messageId)) {
+    return res.status(409).json({
+      success: false,
+      status: "sending",
+      error: "Ujumbe huu tayari unatuma."
+    });
+  }
+
+  approvalLocks.add(messageId);
+
   let data;
   let message;
 
   try {
-    const BOT_URL = (process.env.BOT_URL || "").replace(/\/+$/, "");
-    const BOT_API_KEY = process.env.BOT_API_KEY || "";
-
     if (!BOT_URL || !BOT_API_KEY) {
       return res.status(503).json({
         success: false,
@@ -230,12 +281,18 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
     }
 
     data = await readData();
-    message = data.messages.find(item => item.id === req.params.id);
+
+    message = data.messages.find(
+      item => item.id === messageId
+    );
 
     if (!message) {
-      return res.status(404).json({ error: "Ujumbe haujapatikana." });
+      return res.status(404).json({
+        error: "Ujumbe haujapatikana."
+      });
     }
 
+    // Zuia kutuma ujumbe ambao tayari umechakatwa.
     if (message.status !== "pending") {
       return res.status(409).json({
         success: false,
@@ -244,8 +301,15 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       });
     }
 
+    // Hifadhi sending kabla ya kuwasiliana na MAKER BOT.
     message.status = "sending";
     message.approvedAt = new Date().toISOString();
+
+    data.history.unshift({
+      messageId: message.id,
+      action: "sending",
+      date: new Date().toISOString()
+    });
 
     await saveData(data);
 
@@ -263,7 +327,7 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
             title: message.title,
             text: message.text
           }),
-          signal: AbortSignal.timeout(20000)
+          signal: AbortSignal.timeout(60000)
         }
       );
 
@@ -272,16 +336,24 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       if (response.ok && result.status === "sent") {
         message.status = "sent";
         message.sentAt = new Date().toISOString();
+
       } else if (response.status === 503) {
         message.status = "failed";
+
       } else if (
         result.status === "sent" ||
         result.status === "sending" ||
-        result.status === "unknown"
+        result.status === "unknown" ||
+        result.status === "failed"
       ) {
         message.status = result.status;
-      } else if (response.status === 400 || response.status === 401) {
+
+      } else if (
+        response.status === 400 ||
+        response.status === 401
+      ) {
         message.status = "failed";
+
       } else {
         message.status = "unknown";
       }
@@ -305,6 +377,8 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       });
 
     } catch (error) {
+      // Timeout au hitilafu ya mawasiliano:
+      // usitume tena moja kwa moja.
       message.status = "unknown";
 
       data.history.unshift({
@@ -314,6 +388,11 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       });
 
       await saveData(data);
+
+      console.error(
+        "[CHANNEL DELIVERY UNKNOWN]",
+        error.message
+      );
 
       return res.status(502).json({
         success: false,
@@ -329,16 +408,36 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       success: false,
       error: "Imeshindwa kuchakata idhini."
     });
+
+  } finally {
+    approvalLocks.delete(messageId);
   }
 });
 
+// REJECT: Ruhusu kukataa ujumbe ambao bado haujaanza kutuma.
 app.post("/api/messages/:id/reject", adminOnly, async (req, res) => {
   try {
     const data = await readData();
-    const message = data.messages.find(item => item.id === req.params.id);
+
+    const message = data.messages.find(
+      item => item.id === req.params.id
+    );
 
     if (!message) {
-      return res.status(404).json({ error: "Ujumbe haujapatikana." });
+      return res.status(404).json({
+        error: "Ujumbe haujapatikana."
+      });
+    }
+
+    if (
+      message.status !== "pending" ||
+      approvalLocks.has(message.id)
+    ) {
+      return res.status(409).json({
+        success: false,
+        status: message.status,
+        error: "Ujumbe huu tayari umechakatwa au unatuma."
+      });
     }
 
     message.status = "rejected";
@@ -350,27 +449,56 @@ app.post("/api/messages/:id/reject", adminOnly, async (req, res) => {
     });
 
     await saveData(data);
-    res.json({ success: true, message: "Ujumbe umekataliwa." });
+
+    res.json({
+      success: true,
+      message: "Ujumbe umekataliwa."
+    });
+
   } catch {
-    res.status(500).json({ error: "Imeshindwa kukataa ujumbe." });
+    res.status(500).json({
+      error: "Imeshindwa kukataa ujumbe."
+    });
   }
 });
 
+// DELETE: Futa ujumbe.
 app.delete("/api/messages/:id", adminOnly, async (req, res) => {
   try {
     const data = await readData();
-    const index = data.messages.findIndex(item => item.id === req.params.id);
+
+    const index = data.messages.findIndex(
+      item => item.id === req.params.id
+    );
 
     if (index === -1) {
-      return res.status(404).json({ error: "Ujumbe haujapatikana." });
+      return res.status(404).json({
+        error: "Ujumbe haujapatikana."
+      });
+    }
+
+    const message = data.messages[index];
+
+    if (
+      message.status === "sending" ||
+      approvalLocks.has(message.id)
+    ) {
+      return res.status(409).json({
+        success: false,
+        error: "Subiri mchakato wa kutuma ukamilike kabla ya kufuta."
+      });
     }
 
     data.messages.splice(index, 1);
+
     await saveData(data);
 
     res.json({ success: true });
+
   } catch {
-    res.status(500).json({ error: "Imeshindwa kufuta ujumbe." });
+    res.status(500).json({
+      error: "Imeshindwa kufuta ujumbe."
+    });
   }
 });
 
@@ -379,7 +507,9 @@ app.get("/api/settings", adminOnly, async (req, res) => {
     const data = await readData();
     res.json(data.settings);
   } catch {
-    res.status(500).json({ error: "Imeshindwa kusoma settings." });
+    res.status(500).json({
+      error: "Imeshindwa kusoma settings."
+    });
   }
 });
 
@@ -395,9 +525,16 @@ app.put("/api/settings", adminOnly, async (req, res) => {
     };
 
     await saveData(data);
-    res.json({ success: true, settings: data.settings });
+
+    res.json({
+      success: true,
+      settings: data.settings
+    });
+
   } catch {
-    res.status(500).json({ error: "Imeshindwa kuhifadhi settings." });
+    res.status(500).json({
+      error: "Imeshindwa kuhifadhi settings."
+    });
   }
 });
 
@@ -406,10 +543,14 @@ app.get("/api/history", adminOnly, async (req, res) => {
     const data = await readData();
     res.json(data.history);
   } catch {
-    res.status(500).json({ error: "Imeshindwa kusoma history." });
+    res.status(500).json({
+      error: "Imeshindwa kusoma history."
+    });
   }
 });
 
 app.listen(PORT, () => {
-  console.log(`MAKER CHANNEL MESSAGES running on port ${PORT}`);
+  console.log(
+    `MAKER CHANNEL MESSAGES running on port ${PORT}`
+  );
 });
