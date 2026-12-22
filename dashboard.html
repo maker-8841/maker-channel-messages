@@ -7,24 +7,26 @@
 <title>MAKER CHANNEL MESSAGES</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070b13;color:#fff;font-family:Arial,sans-serif;padding:20px}
-header{padding:22px;background:#101a2b;border:1px solid #1768a5;border-radius:15px}
-h1{color:#35aaff;font-size:23px;margin:0 0 8px}
-p{color:#aab8ca}
-.card{background:#101827;padding:20px;border-radius:14px;margin-top:18px;border:1px solid #25354a}
-textarea{width:100%;height:140px;background:#080f1b;color:white;border:1px solid #34516e;border-radius:9px;padding:13px;font-size:15px;resize:vertical}
-input,select{width:100%;padding:13px;background:#080f1b;color:white;border:1px solid #34516e;border-radius:9px;margin:8px 0 15px}
-button{padding:13px 18px;background:#087bc1;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
-button:hover{background:#159be9}
+body{margin:0;background:#070b13;color:#fff;font-family:Arial;padding:18px}
+header,.card{background:#101827;padding:20px;border-radius:14px;margin-bottom:16px;border:1px solid #25354a}
+h1{color:#35aaff;font-size:23px}
+p{color:#aab8ca;white-space:pre-wrap}
+input,textarea,select{width:100%;padding:13px;background:#080f1b;color:white;border:1px solid #34516e;border-radius:9px;margin:8px 0 15px}
+textarea{height:130px}
+button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8px;font-weight:bold;margin:4px;cursor:pointer}
+.danger{background:#a52b35}
+.approve{background:#087b4c}
 .small{font-size:12px;color:#8296ad}
-#result{margin-top:15px;color:#50c5ff;white-space:pre-wrap}
+#result,#loginResult{color:#50c5ff;white-space:pre-wrap}
+.message{background:#0b1422;border:1px solid #293b52;padding:15px;border-radius:10px;margin-top:12px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>MAKER CHANNEL MESSAGES</h1>
 <p>MAKER BOY BLACK | Channel Management System</p>
-<span class="small">WhatsApp Channel Automation Dashboard</span>
+<span class="small">WhatsApp Channel Dashboard</span>
 </header>
 
 <section class="card">
@@ -34,84 +36,169 @@ button:hover{background:#159be9}
 <div id="loginResult"></div>
 </section>
 
+<div id="panel" style="display:none">
+
 <section class="card">
 <h3>Andika Ujumbe Mpya</h3>
-<textarea id="message" placeholder="Andika ujumbe wa kutuma kwenye Channel..."></textarea>
-<label>Utaratibu wa ujumbe</label>
+<input id="title" placeholder="Kichwa cha ujumbe">
+<textarea id="message" placeholder="Andika ujumbe..."></textarea>
+<label>Utaratibu</label>
 <select id="mode">
 <option value="manual">Manual Approval</option>
 <option value="auto">Automatic</option>
 </select>
-<br>
 <button onclick="saveMessage()">HIFADHI UJUMBE</button>
 <div id="result"></div>
 </section>
 
 <section class="card">
 <h3>Ujumbe Uliohifadhiwa</h3>
-<button onclick="loadMessages()">ANGALIA UJUMBE</button>
+<button onclick="loadMessages()">REFRESH</button>
 <div id="messages"></div>
 </section>
+
+</div>
 
 <script>
 let key = "";
 
-function login(){
- key = document.getElementById("adminKey").value.trim();
- if(!key){alert("Weka Admin Key");return;}
- document.getElementById("loginResult").textContent =
- "Admin key imewekwa kwenye dashboard. Jaribu kuangalia ujumbe.";
- loadMessages();
-}
+async function api(url, options={}) {
+  options.headers = {
+    ...(options.headers || {}),
+    "x-admin-key": key,
+    "Content-Type": "application/json"
+  };
 
-async function saveMessage(){
- const text = document.getElementById("message").value.trim();
- const mode = document.getElementById("mode").value;
- if(!key){alert("Ingia kwanza");return;}
- if(!text){alert("Andika ujumbe kwanza");return;}
-
- try{
-  const response = await fetch("/api/messages",{
-   method:"POST",
-   headers:{"Content-Type":"application/json","x-admin-key":key},
-   body:JSON.stringify({text,mode})
-  });
+  const response = await fetch(url, options);
   const data = await response.json();
-  document.getElementById("result").textContent =
-   response.ok ? "Ujumbe umehifadhiwa." : (data.error || "Imeshindikana");
-  if(response.ok){
-   document.getElementById("message").value="";
-   loadMessages();
+
+  if(!response.ok) {
+    throw new Error(data.error || "Hitilafu imetokea");
   }
- }catch(e){
-  document.getElementById("result").textContent="Server haijapatikana.";
- }
+
+  return data;
 }
 
-async function loadMessages(){
- if(!key)return;
- try{
-  const response=await fetch("/api/messages",{
-   headers:{"x-admin-key":key}
-  });
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error || "Login failed");
-  const items=Array.isArray(data)?data:(data.messages||[]);
-  document.getElementById("messages").innerHTML=items.map(item=>
-   `<div class="card"><b>${escapeHtml(item.mode||"")}</b>
-   <p>${escapeHtml(item.text||"")}</p>
-   <span class="small">${escapeHtml(item.status||"pending")}</span></div>`
-  ).join("") || "<p>Hakuna ujumbe bado.</p>";
- }catch(e){
-  document.getElementById("messages").textContent=e.message;
- }
+async function login() {
+  key = document.getElementById("adminKey").value.trim();
+
+  if(!key) {
+    alert("Weka Admin Key");
+    return;
+  }
+
+  try {
+    await api("/api/messages");
+    document.getElementById("panel").style.display = "block";
+    document.getElementById("loginResult").textContent = "Admin login imefanikiwa.";
+    await loadMessages();
+  } catch(error) {
+    key = "";
+    document.getElementById("loginResult").textContent = error.message;
+  }
 }
 
-function escapeHtml(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+async function saveMessage() {
+  const title = document.getElementById("title").value.trim();
+  const text = document.getElementById("message").value.trim();
+  const mode = document.getElementById("mode").value;
+
+  if(!text) {
+    alert("Andika ujumbe kwanza");
+    return;
+  }
+
+  try {
+    await api("/api/messages", {
+      method: "POST",
+      body: JSON.stringify({title, text, mode})
+    });
+
+    document.getElementById("result").textContent = "Ujumbe umehifadhiwa.";
+    document.getElementById("title").value = "";
+    document.getElementById("message").value = "";
+    await loadMessages();
+  } catch(error) {
+    document.getElementById("result").textContent = error.message;
+  }
+}
+
+async function loadMessages() {
+  try {
+    const items = await api("/api/messages");
+    const container = document.getElementById("messages");
+
+    if(!items.length) {
+      container.innerHTML = "<p>Hakuna ujumbe bado.</p>";
+      return;
+    }
+
+    container.innerHTML = items.map(item => `
+      <div class="message">
+        <b>${escapeHtml(item.title || "MAKER CHANNEL MESSAGE")}</b>
+        <p>${escapeHtml(item.text || "")}</p>
+        <span class="small">
+          ${escapeHtml(item.mode || "manual")} |
+          ${escapeHtml(item.status || "pending")}
+        </span>
+        <br>
+        <button class="approve" onclick="approveMessage('${item.id}')">APPROVE</button>
+        <button class="danger" onclick="rejectMessage('${item.id}')">REJECT</button>
+        <button class="danger" onclick="deleteMessage('${item.id}')">DELETE</button>
+      </div>
+    `).join("");
+  } catch(error) {
+    document.getElementById("messages").textContent = error.message;
+  }
+}
+
+async function approveMessage(id) {
+  try {
+    await api("/api/messages/" + encodeURIComponent(id) + "/approve", {
+      method: "POST",
+      body: JSON.stringify({})
+    });
+    await loadMessages();
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+async function rejectMessage(id) {
+  try {
+    await api("/api/messages/" + encodeURIComponent(id) + "/reject", {
+      method: "POST",
+      body: JSON.stringify({})
+    });
+    await loadMessages();
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+async function deleteMessage(id) {
+  if(!confirm("Una uhakika unataka kufuta ujumbe huu?")) return;
+
+  try {
+    await api("/api/messages/" + encodeURIComponent(id), {
+      method: "DELETE"
+    });
+    await loadMessages();
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
 }
 </script>
+
 </body>
 </html>
