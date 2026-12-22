@@ -16,7 +16,6 @@ const DATA_FILE = path.join(process.cwd(), "messages.json");
 
 app.use(helmet({ contentSecurityPolicy: false }));
 
-// Default settings
 const DEFAULT_SETTINGS = {
   auto_send: false,
   manual_approval: true,
@@ -32,7 +31,6 @@ async function readData() {
     const raw = await fs.readFile(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw);
 
-    // Support old messages.json array format
     if (Array.isArray(parsed)) {
       return {
         messages: parsed.map(item => ({
@@ -50,10 +48,7 @@ async function readData() {
 
     return {
       messages: Array.isArray(parsed.messages) ? parsed.messages : [],
-      settings: {
-        ...DEFAULT_SETTINGS,
-        ...(parsed.settings || {})
-      },
+      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
       history: Array.isArray(parsed.history) ? parsed.history : []
     };
   } catch (error) {
@@ -83,217 +78,22 @@ function adminOnly(req, res, next) {
   const key = req.get("x-admin-key") || "";
 
   if (!ADMIN_KEY || key !== ADMIN_KEY) {
-    return res.status(401).json({
-      error: "Admin key si sahihi."
-    });
+    return res.status(401).json({ error: "Admin key si sahihi." });
   }
 
   next();
 }
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(process.cwd(), "dashboard.html"));
-});
-
-app.get("/health", (req, res) => {
-  res.json({
-    status: "online",
-    service: "MAKER CHANNEL MESSAGES"
-  });
-});
-
-// Admin login verification
-app.post("/api/login", express.json(), (req, res) => {
-  const key = String(req.body.key || "");
-
-  if (!ADMIN_KEY || key !== ADMIN_KEY) {
-    return res.status(401).json({
-      success: false,
-      error: "Admin key si sahihi."
-    });
-  }
-
-  res.json({ success: true });
-});
-
-// Get messages
-app.get("/api/messages", adminOnly, async (req, res) => {
-  try {
-    const data = await readData();
-    res.json(data.messages);
-  } catch {
-    res.status(500).json({ error: "Imeshindwa kusoma ujumbe." });
-  }
-});
-
-// Add new message
-app.post("/api/messages", adminOnly, async (req, res) => {
-  try {
-    const text = String(req.body.text || "").trim();
-    const title = String(req.body.title || "MAKER CHANNEL MESSAGE").trim();
-
-    if (!text) {
-      return res.status(400).json({
-        error: "Andika ujumbe kwanza."
-      });
-    }
-
-    const data = await readData();
-
-    if (
-      data.settings.duplicate_protection &&
-      data.messages.some(item => item.text === text)
-    ) {
-      return res.status(409).json({
-        error: "Ujumbe huu tayari upo."
-      });
-    }
-
-    const message = {
-      id: crypto.randomUUID(),
-      title,
-      text,
-      mode: req.body.mode === "auto" ? "auto" : "manual",
-      status: "pending",
-      createdAt: new Date().toISOString()
-    };
-
-    data.messages.unshift(message);
-    await saveData(data);
-
-    res.status(201).json({
-      success: true,
-      message
-    });
-  } catch {
-    res.status(500).json({ error: "Imeshindwa kuhifadhi ujumbe." });
-  }
-});
-
-// Approve message
-app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
-  try {
-    const data = await readData();
-    const message = data.messages.find(item => item.id === req.params.id);
-
-    if (!message) {
-      return res.status(404).json({ error: "Ujumbe haujapatikana." });
-    }
-
-    message.status = "approved";
-    message.approvedAt = new Date().toISOString();
-
-    data.history.unshift({
-      messageId: message.id,
-      action: "approved",
-      date: new Date().toISOString()
-    });
-
-    await saveData(data);
-
-    res.json({
-      success: true,
-      message: "Ujumbe umeidhinishwa."
-    });
-  } catch {
-    res.status(500).json({ error: "Imeshindwa kuidhinisha ujumbe." });
-  }
-});
-
-// Reject message
-app.post("/api/messages/:id/reject", adminOnly, async (req, res) => {
-  try {
-    const data = await readData();
-    const message = data.messages.find(item => item.id === req.params.id);
-
-    if (!message) {
-      return res.status(404).json({ error: "Ujumbe haujapatikana." });
-    }
-
-    message.status = "rejected";
-
-    data.history.unshift({
-      messageId: message.id,
-      action: "rejected",
-      date: new Date().toISOString()
-    });
-
-    await saveData(data);
-
-    res.json({
-      success: true,
-      message: "Ujumbe umekataliwa."
-    });
-  } catch {
-    res.status(500).json({ error: "Imeshindwa kukataa ujumbe." });
-  }
-});
-
-// Delete message
-app.delete("/api/messages/:id", adminOnly, async (req, res) => {
-  try {
-    const data = await readData();
-    const index = data.messages.findIndex(
-      item => item.id === req.params.id
-    );
-
-    if (index === -1) {
-      return res.status(404).json({ error: "Ujumbe haujapatikana." });
-    }
-
-    data.messages.splice(index, 1);
-    await saveData(data);
-
-    res.json({ success: true });
-  } catch {
-    res.status(500).json({ error: "Imeshindwa kufuta ujumbe." });
-  }
-});
-
-// Read settings
-app.get("/api/settings", adminOnly, async (req, res) => {
-  const data = await readData();
-  res.json(data.settings);
-});
-
-// Update settings
-app.put("/api/settings", adminOnly, async (req, res) => {
-  try {
-    const data = await readData();
-
-    data.settings = {
-      ...data.settings,
-      auto_send: Boolean(req.body.auto_send),
-      manual_approval: Boolean(req.body.manual_approval),
-      duplicate_protection: Boolean(req.body.duplicate_protection)
-    };
-
-    await saveData(data);
-    res.json({ success: true, settings: data.settings });
-  } catch {
-    res.status(500).json({ error: "Imeshindwa kuhifadhi settings." });
-  }
-});
-
-// Message history
-app.get("/api/history", adminOnly, async (req, res) => {
-  const data = await readData();
-  res.json(data.history);
-});
-
-// GitHub webhook
+// GitHub webhook lazima ipokee raw body kabla ya JSON parser.
 app.post(
   "/webhook/github",
   express.raw({ type: "application/json", limit: "1mb" }),
   async (req, res) => {
     if (!WEBHOOK_SECRET) {
-      return res.status(503).json({
-        error: "Webhook secret haijawekwa."
-      });
+      return res.status(503).json({ error: "Webhook secret haijawekwa." });
     }
 
     const signature = req.get("x-hub-signature-256") || "";
-
     const expected = "sha256=" + crypto
       .createHmac("sha256", WEBHOOK_SECRET)
       .update(req.body)
@@ -303,9 +103,7 @@ app.post(
     const b = Buffer.from(expected);
 
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-      return res.status(401).json({
-        error: "Invalid signature."
-      });
+      return res.status(401).json({ error: "Invalid signature." });
     }
 
     try {
@@ -343,7 +141,180 @@ app.post(
   }
 );
 
+// JSON parser iwe kabla ya API zinazopokea JSON.
 app.use(express.json({ limit: "1mb" }));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(process.cwd(), "dashboard.html"));
+});
+
+app.get("/health", (req, res) => {
+  res.json({
+    status: "online",
+    service: "MAKER CHANNEL MESSAGES"
+  });
+});
+
+app.post("/api/login", (req, res) => {
+  const key = String(req.body?.key || "");
+
+  if (!ADMIN_KEY || key !== ADMIN_KEY) {
+    return res.status(401).json({
+      success: false,
+      error: "Admin key si sahihi."
+    });
+  }
+
+  res.json({ success: true });
+});
+
+app.get("/api/messages", adminOnly, async (req, res) => {
+  try {
+    const data = await readData();
+    res.json(data.messages);
+  } catch {
+    res.status(500).json({ error: "Imeshindwa kusoma ujumbe." });
+  }
+});
+
+app.post("/api/messages", adminOnly, async (req, res) => {
+  try {
+    const text = String(req.body?.text || "").trim();
+    const title = String(req.body?.title || "MAKER CHANNEL MESSAGE").trim();
+
+    if (!text) {
+      return res.status(400).json({ error: "Andika ujumbe kwanza." });
+    }
+
+    const data = await readData();
+
+    if (
+      data.settings.duplicate_protection &&
+      data.messages.some(item => item.text === text)
+    ) {
+      return res.status(409).json({ error: "Ujumbe huu tayari upo." });
+    }
+
+    const message = {
+      id: crypto.randomUUID(),
+      title,
+      text,
+      mode: req.body?.mode === "auto" ? "auto" : "manual",
+      status: "pending",
+      createdAt: new Date().toISOString()
+    };
+
+    data.messages.unshift(message);
+    await saveData(data);
+
+    res.status(201).json({ success: true, message });
+  } catch {
+    res.status(500).json({ error: "Imeshindwa kuhifadhi ujumbe." });
+  }
+});
+
+app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
+  try {
+    const data = await readData();
+    const message = data.messages.find(item => item.id === req.params.id);
+
+    if (!message) {
+      return res.status(404).json({ error: "Ujumbe haujapatikana." });
+    }
+
+    message.status = "approved";
+    message.approvedAt = new Date().toISOString();
+
+    data.history.unshift({
+      messageId: message.id,
+      action: "approved",
+      date: new Date().toISOString()
+    });
+
+    await saveData(data);
+    res.json({ success: true, message: "Ujumbe umeidhinishwa." });
+  } catch {
+    res.status(500).json({ error: "Imeshindwa kuidhinisha ujumbe." });
+  }
+});
+
+app.post("/api/messages/:id/reject", adminOnly, async (req, res) => {
+  try {
+    const data = await readData();
+    const message = data.messages.find(item => item.id === req.params.id);
+
+    if (!message) {
+      return res.status(404).json({ error: "Ujumbe haujapatikana." });
+    }
+
+    message.status = "rejected";
+
+    data.history.unshift({
+      messageId: message.id,
+      action: "rejected",
+      date: new Date().toISOString()
+    });
+
+    await saveData(data);
+    res.json({ success: true, message: "Ujumbe umekataliwa." });
+  } catch {
+    res.status(500).json({ error: "Imeshindwa kukataa ujumbe." });
+  }
+});
+
+app.delete("/api/messages/:id", adminOnly, async (req, res) => {
+  try {
+    const data = await readData();
+    const index = data.messages.findIndex(item => item.id === req.params.id);
+
+    if (index === -1) {
+      return res.status(404).json({ error: "Ujumbe haujapatikana." });
+    }
+
+    data.messages.splice(index, 1);
+    await saveData(data);
+
+    res.json({ success: true });
+  } catch {
+    res.status(500).json({ error: "Imeshindwa kufuta ujumbe." });
+  }
+});
+
+app.get("/api/settings", adminOnly, async (req, res) => {
+  try {
+    const data = await readData();
+    res.json(data.settings);
+  } catch {
+    res.status(500).json({ error: "Imeshindwa kusoma settings." });
+  }
+});
+
+app.put("/api/settings", adminOnly, async (req, res) => {
+  try {
+    const data = await readData();
+
+    data.settings = {
+      ...data.settings,
+      auto_send: Boolean(req.body?.auto_send),
+      manual_approval: Boolean(req.body?.manual_approval),
+      duplicate_protection: Boolean(req.body?.duplicate_protection)
+    };
+
+    await saveData(data);
+    res.json({ success: true, settings: data.settings });
+  } catch {
+    res.status(500).json({ error: "Imeshindwa kuhifadhi settings." });
+  }
+});
+
+app.get("/api/history", adminOnly, async (req, res) => {
+  try {
+    const data = await readData();
+    res.json(data.history);
+  } catch {
+    res.status(500).json({ error: "Imeshindwa kusoma history." });
+  }
+});
 
 app.listen(PORT, () => {
   console.log(`MAKER CHANNEL MESSAGES running on port ${PORT}`);
