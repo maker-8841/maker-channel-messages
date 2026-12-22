@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAKER CHANNEL MESSAGES</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b13;color:#fff;font-family:Arial,sans-serif;padding:20px}
+header{padding:22px;background:#101a2b;border:1px solid #1768a5;border-radius:15px}
+h1{color:#35aaff;font-size:23px;margin:0 0 8px}
+p{color:#aab8ca}
+.card{background:#101827;padding:20px;border-radius:14px;margin-top:18px;border:1px solid #25354a}
+textarea{width:100%;height:140px;background:#080f1b;color:white;border:1px solid #34516e;border-radius:9px;padding:13px;font-size:15px;resize:vertical}
+input,select{width:100%;padding:13px;background:#080f1b;color:white;border:1px solid #34516e;border-radius:9px;margin:8px 0 15px}
+button{padding:13px 18px;background:#087bc1;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+button:hover{background:#159be9}
+.small{font-size:12px;color:#8296ad}
+#result{margin-top:15px;color:#50c5ff;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+<h1>MAKER CHANNEL MESSAGES</h1>
+<p>MAKER BOY BLACK | Channel Management System</p>
+<span class="small">WhatsApp Channel Automation Dashboard</span>
+</header>
+
+<section class="card">
+<h3>Admin Login</h3>
+<input id="adminKey" type="password" placeholder="Weka Admin Key">
+<button onclick="login()">LOGIN</button>
+<div id="loginResult"></div>
+</section>
+
+<section class="card">
+<h3>Andika Ujumbe Mpya</h3>
+<textarea id="message" placeholder="Andika ujumbe wa kutuma kwenye Channel..."></textarea>
+<label>Utaratibu wa ujumbe</label>
+<select id="mode">
+<option value="manual">Manual Approval</option>
+<option value="auto">Automatic</option>
+</select>
+<br>
+<button onclick="saveMessage()">HIFADHI UJUMBE</button>
+<div id="result"></div>
+</section>
+
+<section class="card">
+<h3>Ujumbe Uliohifadhiwa</h3>
+<button onclick="loadMessages()">ANGALIA UJUMBE</button>
+<div id="messages"></div>
+</section>
+
+<script>
+let key = "";
+
+function login(){
+ key = document.getElementById("adminKey").value.trim();
+ if(!key){alert("Weka Admin Key");return;}
+ document.getElementById("loginResult").textContent =
+ "Admin key imewekwa kwenye dashboard. Jaribu kuangalia ujumbe.";
+ loadMessages();
+}
+
+async function saveMessage(){
+ const text = document.getElementById("message").value.trim();
+ const mode = document.getElementById("mode").value;
+ if(!key){alert("Ingia kwanza");return;}
+ if(!text){alert("Andika ujumbe kwanza");return;}
+
+ try{
+  const response = await fetch("/api/messages",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","x-admin-key":key},
+   body:JSON.stringify({text,mode})
+  });
+  const data = await response.json();
+  document.getElementById("result").textContent =
+   response.ok ? "Ujumbe umehifadhiwa." : (data.error || "Imeshindikana");
+  if(response.ok){
+   document.getElementById("message").value="";
+   loadMessages();
+  }
+ }catch(e){
+  document.getElementById("result").textContent="Server haijapatikana.";
+ }
+}
+
+async function loadMessages(){
+ if(!key)return;
+ try{
+  const response=await fetch("/api/messages",{
+   headers:{"x-admin-key":key}
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error || "Login failed");
+  const items=Array.isArray(data)?data:(data.messages||[]);
+  document.getElementById("messages").innerHTML=items.map(item=>
+   `<div class="card"><b>${escapeHtml(item.mode||"")}</b>
+   <p>${escapeHtml(item.text||"")}</p>
+   <span class="small">${escapeHtml(item.status||"pending")}</span></div>`
+  ).join("") || "<p>Hakuna ujumbe bado.</p>";
+ }catch(e){
+  document.getElementById("messages").textContent=e.message;
+ }
+}
+
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+</script>
+</body>
+</html>
