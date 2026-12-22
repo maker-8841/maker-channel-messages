@@ -1,12 +1,10 @@
-🤖 MAKER BOT — WhatsApp Automation
+<div align="center">🤖 MAKER BOT
 
-<div align="center"><img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&size=28&duration=2500&pause=700&color=00CFFF&center=true&vCenter=true&width=650&lines=MAKER+BOT+SYSTEM+ONLINE;SMART+WHATSAPP+AUTOMATION;POWERED+BY+MAKER+BOY+BLACK" />⚡ Innovating Today, Building a Smarter Tomorrow ⚡
+WHATSAPP AUTOMATION SYSTEM
+
+<img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&size=25&duration=2500&pause=700&color=00CFFF&center=true&vCenter=true&width=700&lines=MAKER+BOT+SYSTEM+ONLINE;SMART+WHATSAPP+AUTOMATION;POWERED+BY+MAKER+BOY+BLACK" />⚡ Innovating Today, Building a Smarter Tomorrow ⚡
 
 A powerful WhatsApp automation bot built for speed, intelligence, and reliability.
-
-""WhatsApp" (https://img.shields.io/badge/WhatsApp-Automation-00D26A?style=for-the-badge&logo=whatsapp)" (https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28)
-""Node.js" (https://img.shields.io/badge/Node.js-Powered-339933?style=for-the-badge&logo=node.js)" (https://nodejs.org/)
-""Developer" (https://img.shields.io/badge/Developer-MAKER%20BOY%20BLACK-00BFFF?style=for-the-badge)" (https://github.com/maker-8841)
 
 </div>---
 
@@ -16,12 +14,13 @@ MAKER BOT is a next-generation WhatsApp automation project designed to deliver s
 
 ✨ FEATURES
 
-- 🤖 WhatsApp Automation
-- 🧠 AI Assistant Integration
-- 📢 Channel Messaging & Updates
-- ⚡ Fast Commands & Powerful Plugins
-- 🔧 Continuous Improvements
-- 🔒 Reliable Automation
+Feature| Description
+🤖 Automation| WhatsApp Automation
+🧠 AI Assistant| AI-powered responses
+📢 Channel Updates| Channel messaging and updates
+⚡ Fast Commands| Powerful commands and plugins
+🔧 Improvements| Continuous development
+🔒 Reliability| Reliable automation
 
 ---
 
@@ -35,8 +34,8 @@ Stay connected for new features, improvements, and system announcements.
 
 🔗 OFFICIAL LINKS
 
-- GitHub Repository: https://github.com/maker-8841/maker-channel-messages
-- WhatsApp Channel: https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28
+- "GitHub Repository" (https://github.com/maker-8841/maker-channel-messages)
+- "WhatsApp Channel" (https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28)
 
 ---
 
