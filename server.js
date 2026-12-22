@@ -26,45 +26,9 @@ const DEFAULT_SETTINGS = {
 };
 
 let dataLock = Promise.resolve();
+let migrationPromise = null;
+
 const approvalLocks = new Set();
-
-async function readData() {
-  try {
-    const raw = await fs.readFile(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-
-    if (Array.isArray(parsed)) {
-      return {
-        messages: parsed.map(item => ({
-          id: crypto.randomUUID(),
-          title: String(item.title || "Untitled"),
-          text: String(item.message || ""),
-          mode: "manual",
-          status: "pending",
-          createdAt: new Date().toISOString()
-        })),
-        settings: { ...DEFAULT_SETTINGS },
-        history: []
-      };
-    }
-
-    return {
-      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
-      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-      history: Array.isArray(parsed.history) ? parsed.history : []
-    };
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return {
-        messages: [],
-        settings: { ...DEFAULT_SETTINGS },
-        history: []
-      };
-    }
-
-    throw error;
-  }
-}
 
 async function saveData(data) {
   const operation = dataLock.then(async () => {
@@ -82,6 +46,71 @@ async function saveData(data) {
   return operation;
 }
 
+async function readData() {
+  let raw;
+
+  try {
+    raw = await fs.readFile(DATA_FILE, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return {
+        messages: [],
+        settings: { ...DEFAULT_SETTINGS },
+        history: []
+      };
+    }
+
+    throw error;
+  }
+
+  const parsed = JSON.parse(raw);
+
+  // Rekebisha legacy messages.json mara moja.
+  if (Array.isArray(parsed)) {
+    if (migrationPromise) {
+      await migrationPromise;
+      return readData();
+    }
+
+    migrationPromise = (async () => {
+      const migrated = {
+        messages: parsed.map(item => ({
+          id: String(item.id || crypto.randomUUID()),
+          title: String(item.title || "Untitled"),
+          text: String(item.text ?? item.message ?? ""),
+          mode: item.mode || "manual",
+          status: item.status || "pending",
+          createdAt: item.createdAt || new Date().toISOString()
+        })),
+        settings: { ...DEFAULT_SETTINGS },
+        history: []
+      };
+
+      await saveData(migrated);
+      return migrated;
+    })();
+
+    try {
+      return await migrationPromise;
+    } finally {
+      migrationPromise = null;
+    }
+  }
+
+  return {
+    messages: Array.isArray(parsed.messages)
+      ? parsed.messages
+      : [],
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...(parsed.settings || {})
+    },
+    history: Array.isArray(parsed.history)
+      ? parsed.history
+      : []
+  };
+}
+
 function adminOnly(req, res, next) {
   const key = req.get("x-admin-key") || "";
 
@@ -94,7 +123,7 @@ function adminOnly(req, res, next) {
   next();
 }
 
-// GitHub webhook lazima ipokee raw body kabla ya JSON parser.
+// GitHub Webhook
 app.post(
   "/webhook/github",
   express.raw({
@@ -155,19 +184,21 @@ app.post(
         await saveData(data);
       }
 
-      res.json({
+      return res.json({
         received: true,
         saved: true
       });
-    } catch {
-      res.status(400).json({
+
+    } catch (error) {
+      console.error("[GITHUB WEBHOOK]", error.message);
+
+      return res.status(400).json({
         error: "Invalid webhook payload."
       });
     }
   }
 );
 
-// JSON parser iwe kabla ya API zinazopokea JSON.
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/", (req, res) => {
@@ -194,17 +225,21 @@ app.post("/api/login", (req, res) => {
   res.json({ success: true });
 });
 
+// GET MESSAGES
 app.get("/api/messages", adminOnly, async (req, res) => {
   try {
     const data = await readData();
     res.json(data.messages);
-  } catch {
+  } catch (error) {
+    console.error("[GET MESSAGES]", error.message);
+
     res.status(500).json({
       error: "Imeshindwa kusoma ujumbe."
     });
   }
 });
 
+// CREATE MESSAGE
 app.post("/api/messages", adminOnly, async (req, res) => {
   try {
     const text = String(req.body?.text || "").trim();
@@ -247,18 +282,20 @@ app.post("/api/messages", adminOnly, async (req, res) => {
       success: true,
       message
     });
-  } catch {
+
+  } catch (error) {
+    console.error("[CREATE MESSAGE]", error.message);
+
     res.status(500).json({
       error: "Imeshindwa kuhifadhi ujumbe."
     });
   }
 });
 
-// APPROVE: Tuma ujumbe kupitia MAKER BOT kwenda WhatsApp Channel.
+// APPROVE AND SEND TO MAKER BOT
 app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
   const messageId = req.params.id;
 
-  // Zuia maombi mawili ya Approve kwa wakati mmoja.
   if (approvalLocks.has(messageId)) {
     return res.status(409).json({
       success: false,
@@ -269,9 +306,6 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
 
   approvalLocks.add(messageId);
 
-  let data;
-  let message;
-
   try {
     if (!BOT_URL || !BOT_API_KEY) {
       return res.status(503).json({
@@ -280,9 +314,9 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       });
     }
 
-    data = await readData();
+    const data = await readData();
 
-    message = data.messages.find(
+    const message = data.messages.find(
       item => item.id === messageId
     );
 
@@ -292,7 +326,6 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       });
     }
 
-    // Zuia kutuma ujumbe ambao tayari umechakatwa.
     if (message.status !== "pending") {
       return res.status(409).json({
         success: false,
@@ -301,7 +334,6 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       });
     }
 
-    // Hifadhi sending kabla ya kuwasiliana na MAKER BOT.
     message.status = "sending";
     message.approvedAt = new Date().toISOString();
 
@@ -377,8 +409,6 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       });
 
     } catch (error) {
-      // Timeout au hitilafu ya mawasiliano:
-      // usitume tena moja kwa moja.
       message.status = "unknown";
 
       data.history.unshift({
@@ -389,10 +419,7 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
 
       await saveData(data);
 
-      console.error(
-        "[CHANNEL DELIVERY UNKNOWN]",
-        error.message
-      );
+      console.error("[CHANNEL DELIVERY]", error.message);
 
       return res.status(502).json({
         success: false,
@@ -414,7 +441,7 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
   }
 });
 
-// REJECT: Ruhusu kukataa ujumbe ambao bado haujaanza kutuma.
+// REJECT
 app.post("/api/messages/:id/reject", adminOnly, async (req, res) => {
   try {
     const data = await readData();
@@ -455,14 +482,16 @@ app.post("/api/messages/:id/reject", adminOnly, async (req, res) => {
       message: "Ujumbe umekataliwa."
     });
 
-  } catch {
+  } catch (error) {
+    console.error("[REJECT]", error.message);
+
     res.status(500).json({
       error: "Imeshindwa kukataa ujumbe."
     });
   }
 });
 
-// DELETE: Futa ujumbe.
+// DELETE
 app.delete("/api/messages/:id", adminOnly, async (req, res) => {
   try {
     const data = await readData();
@@ -495,13 +524,16 @@ app.delete("/api/messages/:id", adminOnly, async (req, res) => {
 
     res.json({ success: true });
 
-  } catch {
+  } catch (error) {
+    console.error("[DELETE MESSAGE]", error.message);
+
     res.status(500).json({
       error: "Imeshindwa kufuta ujumbe."
     });
   }
 });
 
+// SETTINGS
 app.get("/api/settings", adminOnly, async (req, res) => {
   try {
     const data = await readData();
@@ -538,6 +570,7 @@ app.put("/api/settings", adminOnly, async (req, res) => {
   }
 });
 
+// HISTORY
 app.get("/api/history", adminOnly, async (req, res) => {
   try {
     const data = await readData();
