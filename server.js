@@ -213,28 +213,122 @@ app.post("/api/messages", adminOnly, async (req, res) => {
   }
 });
 
+
 app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
+  let data;
+  let message;
+
   try {
-    const data = await readData();
-    const message = data.messages.find(item => item.id === req.params.id);
+    const BOT_URL = (process.env.BOT_URL || "").replace(/\/+$/, "");
+    const BOT_API_KEY = process.env.BOT_API_KEY || "";
+
+    if (!BOT_URL || !BOT_API_KEY) {
+      return res.status(503).json({
+        success: false,
+        error: "BOT_URL au BOT_API_KEY haijawekwa."
+      });
+    }
+
+    data = await readData();
+    message = data.messages.find(item => item.id === req.params.id);
 
     if (!message) {
       return res.status(404).json({ error: "Ujumbe haujapatikana." });
     }
 
-    message.status = "approved";
+    if (message.status !== "pending") {
+      return res.status(409).json({
+        success: false,
+        status: message.status,
+        error: "Ujumbe huu tayari umechakatwa."
+      });
+    }
+
+    message.status = "sending";
     message.approvedAt = new Date().toISOString();
 
-    data.history.unshift({
-      messageId: message.id,
-      action: "approved",
-      date: new Date().toISOString()
-    });
-
     await saveData(data);
-    res.json({ success: true, message: "Ujumbe umeidhinishwa." });
-  } catch {
-    res.status(500).json({ error: "Imeshindwa kuidhinisha ujumbe." });
+
+    try {
+      const response = await fetch(
+        `${BOT_URL}/api/automation/channel-send`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": BOT_API_KEY
+          },
+          body: JSON.stringify({
+            messageId: message.id,
+            title: message.title,
+            text: message.text
+          }),
+          signal: AbortSignal.timeout(20000)
+        }
+      );
+
+      const result = await response.json().catch(() => ({}));
+
+      if (response.ok && result.status === "sent") {
+        message.status = "sent";
+        message.sentAt = new Date().toISOString();
+      } else if (response.status === 503) {
+        message.status = "failed";
+      } else if (
+        result.status === "sent" ||
+        result.status === "sending" ||
+        result.status === "unknown"
+      ) {
+        message.status = result.status;
+      } else if (response.status === 400 || response.status === 401) {
+        message.status = "failed";
+      } else {
+        message.status = "unknown";
+      }
+
+      data.history.unshift({
+        messageId: message.id,
+        action: message.status,
+        date: new Date().toISOString()
+      });
+
+      await saveData(data);
+
+      return res.status(
+        message.status === "sent" ? 200 : 502
+      ).json({
+        success: message.status === "sent",
+        status: message.status,
+        message: message.status === "sent"
+          ? "Ujumbe umetumwa WhatsApp Channel."
+          : "Hali ya kutuma: " + message.status
+      });
+
+    } catch (error) {
+      message.status = "unknown";
+
+      data.history.unshift({
+        messageId: message.id,
+        action: "unknown",
+        date: new Date().toISOString()
+      });
+
+      await saveData(data);
+
+      return res.status(502).json({
+        success: false,
+        status: "unknown",
+        error: "Hali ya ujumbe haijathibitishwa. Usijaribu kutuma tena."
+      });
+    }
+
+  } catch (error) {
+    console.error("[CHANNEL APPROVE]", error.message);
+
+    return res.status(500).json({
+      success: false,
+      error: "Imeshindwa kuchakata idhini."
+    });
   }
 });
 
