@@ -14,89 +14,123 @@ const ADMIN_KEY = process.env.ADMIN_KEY;
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET;
 const DATA_FILE = path.join(process.cwd(), "messages.json");
 
-app.use(helmet());
-app.use(express.json({ limit: "1mb" }));
+app.use(helmet({ contentSecurityPolicy: false }));
 
-async function readMessages() {
+async function readData() {
   try {
-    return JSON.parse(await fs.readFile(DATA_FILE, "utf8"));
+    const data = JSON.parse(await fs.readFile(DATA_FILE, "utf8"));
+    if (Array.isArray(data)) {
+      return { messages: data, settings: {}, history: [] };
+    }
+    return {
+      messages: Array.isArray(data.messages) ? data.messages : [],
+      settings: data.settings || {},
+      history: Array.isArray(data.history) ? data.history : []
+    };
   } catch {
-    return [];
+    return { messages: [], settings: {}, history: [] };
   }
 }
 
-async function saveMessages(messages) {
-  await fs.writeFile(DATA_FILE, JSON.stringify(messages, null, 2));
+async function saveData(data) {
+  await fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2));
 }
 
 function adminOnly(req, res, next) {
-  const key = req.headers["x-admin-key"];
+  const key = req.get("x-admin-key") || "";
   if (!ADMIN_KEY || key !== ADMIN_KEY) {
-    return res.status(401).json({ error: "Unauthorized" });
+    return res.status(401).json({ error: "Admin key si sahihi." });
   }
   next();
 }
 
 app.get("/", (req, res) => {
-  res.json({
-    name: "MAKER CHANNEL MESSAGES",
-    status: "online",
-    mode: "AUTO + MANUAL"
-  });
+  res.sendFile(path.join(process.cwd(), "dashboard.html"));
 });
 
+app.get("/health", (req, res) => {
+  res.json({ status: "online", service: "MAKER CHANNEL MESSAGES" });
+});
+
+app.post(
+  "/webhook/github",
+  express.raw({ type: "application/json", limit: "1mb" }),
+  async (req, res) => {
+    if (!WEBHOOK_SECRET) {
+      return res.status(503).json({ error: "Webhook secret haijawekwa." });
+    }
+
+    const signature = req.get("x-hub-signature-256") || "";
+    const expected = "sha256=" + crypto
+      .createHmac("sha256", WEBHOOK_SECRET)
+      .update(req.body)
+      .digest("hex");
+
+    const a = Buffer.from(signature);
+    const b = Buffer.from(expected);
+
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      return res.status(401).json({ error: "Invalid signature." });
+    }
+
+    let payload;
+    try {
+      payload = JSON.parse(req.body.toString("utf8"));
+    } catch {
+      return res.status(400).json({ error: "Invalid JSON." });
+    }
+
+    const event = req.get("x-github-event") || "unknown";
+    if (event === "ping") return res.json({ received: true });
+
+    const repo = payload.repository?.full_name || "GitHub repository";
+    const commit = payload.head_commit?.message || "New repository update";
+    const id = payload.after || crypto.randomUUID();
+
+    const data = await readData();
+    if (!data.messages.some(item => item.sourceId === id)) {
+      data.messages.unshift({
+        id: crypto.randomUUID(),
+        sourceId: id,
+        text: `GitHub update: ${repo}\n${commit}`,
+        mode: "manual",
+        status: "pending",
+        createdAt: new Date().toISOString()
+      });
+      await saveData(data);
+    }
+
+    res.json({ received: true, saved: true });
+  }
+);
+
+app.use(express.json({ limit: "1mb" }));
+
 app.get("/api/messages", adminOnly, async (req, res) => {
-  res.json(await readMessages());
+  const data = await readData();
+  res.json(data.messages);
 });
 
 app.post("/api/messages", adminOnly, async (req, res) => {
-  const { text, mode = "manual" } = req.body;
+  const text = String(req.body.text || "").trim();
+  const mode = req.body.mode === "auto" ? "auto" : "manual";
 
-  if (!text || typeof text !== "string") {
-    return res.status(400).json({ error: "Message text required" });
+  if (!text) {
+    return res.status(400).json({ error: "Andika ujumbe kwanza." });
   }
 
-  if (!["manual", "auto"].includes(mode)) {
-    return res.status(400).json({ error: "Invalid mode" });
-  }
-
-  const messages = await readMessages();
-
-  const item = {
+  const data = await readData();
+  const message = {
     id: crypto.randomUUID(),
-    text: text.trim(),
+    text,
     mode,
     status: "pending",
     createdAt: new Date().toISOString()
   };
 
-  messages.unshift(item);
-  await saveMessages(messages);
-
-  res.status(201).json({ success: true, message: item });
-});
-
-app.post("/webhook/github", async (req, res) => {
-  if (!WEBHOOK_SECRET) {
-    return res.status(503).json({ error: "Webhook not configured" });
-  }
-
-  const signature = req.headers["x-hub-signature-256"];
-  const expected = "sha256=" + crypto
-    .createHmac("sha256", WEBHOOK_SECRET)
-    .update(req.body)
-    .digest("hex");
-
-  const actual = Buffer.isBuffer(req.body) ? req.body : Buffer.from("");
-
-  if (!signature || !crypto.timingSafeEqual(
-    Buffer.from(signature),
-    Buffer.from(expected)
-  )) {
-    return res.status(401).json({ error: "Invalid signature" });
-  }
-
-  res.json({ received: true, note: "Webhook received; sending is not enabled yet." });
+  data.messages.unshift(message);
+  await saveData(data);
+  res.status(201).json({ success: true, message });
 });
 
 app.listen(PORT, () => {
