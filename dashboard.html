@@ -39,14 +39,23 @@ button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8
 <div id="panel" style="display:none">
 
 <section class="card">
+<h3>AI AUTOPOST SETTINGS</h3>
+<p>AI itatengeneza post za Kiswahili na Kiingereza na kuzituma zenyewe kwenye WhatsApp Channel. Ujumbe unaoandikwa hapa chini unasubiri idhini yako.</p>
+<label><input id="aiEnabled" type="checkbox" style="width:auto;margin-right:8px">Washa AI AutoPost</label>
+<label for="aiInterval">Tuma kila baada ya dakika (15 hadi 10,080)</label>
+<input id="aiInterval" type="number" min="15" max="10080" step="15" value="240">
+<p class="small">Mfano: 60 = saa 1, 240 = saa 4, 1440 = siku 1.</p>
+<button onclick="saveAiSettings()">HIFADHI MIPANGILIO</button>
+<button onclick="loadAiSettings()">REFRESH</button>
+<div id="aiSettingsResult"></div>
+<div id="aiSettingsStatus" class="small"></div>
+</section>
+
+<section class="card">
 <h3>Andika Ujumbe Mpya</h3>
 <input id="title" placeholder="Kichwa cha ujumbe">
 <textarea id="message" placeholder="Andika ujumbe..."></textarea>
-<label>Utaratibu</label>
-<select id="mode">
-<option value="manual">Manual Approval</option>
-<option value="auto">Automatic</option>
-</select>
+<p class="small">Ujumbe huu utasubiri approval yako kabla ya kutumwa.</p>
 <button onclick="saveMessage()">HIFADHI UJUMBE</button>
 <div id="result"></div>
 </section>
@@ -92,6 +101,7 @@ async function login() {
     document.getElementById("panel").style.display = "block";
     document.getElementById("loginResult").textContent = "Admin login imefanikiwa.";
     await loadMessages();
+    await loadAiSettings();
   } catch(error) {
     key = "";
     document.getElementById("loginResult").textContent = error.message;
@@ -101,7 +111,6 @@ async function login() {
 async function saveMessage() {
   const title = document.getElementById("title").value.trim();
   const text = document.getElementById("message").value.trim();
-  const mode = document.getElementById("mode").value;
 
   if(!text) {
     alert("Andika ujumbe kwanza");
@@ -111,7 +120,7 @@ async function saveMessage() {
   try {
     await api("/api/messages", {
       method: "POST",
-      body: JSON.stringify({title, text, mode})
+      body: JSON.stringify({title, text, mode: "manual"})
     });
 
     document.getElementById("result").textContent = "Ujumbe umehifadhiwa.";
@@ -120,6 +129,38 @@ async function saveMessage() {
     await loadMessages();
   } catch(error) {
     document.getElementById("result").textContent = error.message;
+  }
+}
+
+async function loadAiSettings() {
+  try {
+    const settings = await api("/api/ai-autopost-settings");
+    document.getElementById("aiEnabled").checked = settings.enabled === true;
+    document.getElementById("aiInterval").value = settings.intervalMinutes || 240;
+    const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "Bado hakuna post iliyotumwa tangu settings mpya kuanzishwa.";
+    document.getElementById("aiSettingsStatus").textContent = "Hali: " + (settings.enabled ? "IMEWASHWA" : "IMEZIMWA") + " | Muda: kila dakika " + settings.intervalMinutes + " | Post ya mwisho: " + last;
+    document.getElementById("aiSettingsResult").textContent = "";
+  } catch(error) {
+    document.getElementById("aiSettingsResult").textContent = error.message;
+  }
+}
+
+async function saveAiSettings() {
+  const enabled = document.getElementById("aiEnabled").checked;
+  const intervalMinutes = Number(document.getElementById("aiInterval").value);
+  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 15 || intervalMinutes > 10080) {
+    document.getElementById("aiSettingsResult").textContent = "Weka muda kati ya dakika 15 na 10,080.";
+    return;
+  }
+  try {
+    const result = await api("/api/ai-autopost-settings", {
+      method: "PUT",
+      body: JSON.stringify({ enabled, intervalMinutes })
+    });
+    document.getElementById("aiSettingsResult").textContent = "Mipangilio imehifadhiwa.";
+    await loadAiSettings();
+  } catch(error) {
+    document.getElementById("aiSettingsResult").textContent = error.message;
   }
 }
 
