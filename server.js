@@ -21,7 +21,7 @@ const DEFAULT_SETTINGS = {
   auto_send: false,
   manual_approval: true,
   duplicate_protection: true,
-  channel_jid: "120363403958418756@newsletter",
+  channel_jid: "120363405329519857@newsletter",
   channel_link: "https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s"
 };
 
