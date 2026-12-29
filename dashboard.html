@@ -49,6 +49,8 @@ button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8
 <button onclick="loadAiSettings()">REFRESH</button>
 <div id="aiSettingsResult"></div>
 <div id="aiSettingsStatus" class="small"></div>
+<h4>AI AutoPost History</h4>
+<div id="aiPostHistory"></div>
 </section>
 
 <section class="card">
@@ -140,6 +142,8 @@ async function loadAiSettings() {
     const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "Bado hakuna post iliyotumwa tangu settings mpya kuanzishwa.";
     document.getElementById("aiSettingsStatus").textContent = "Hali: " + (settings.enabled ? "IMEWASHWA" : "IMEZIMWA") + " | Muda: kila dakika " + settings.intervalMinutes + " | Post ya mwisho: " + last;
     document.getElementById("aiSettingsResult").textContent = "";
+    const history = Array.isArray(settings.recentPosts) ? settings.recentPosts : [];
+    document.getElementById("aiPostHistory").innerHTML = history.length ? history.map(post => `<div class="message"><b>${escapeHtml(post.title)}</b><p>${escapeHtml(post.content || "")}</p><span class="small">${escapeHtml(post.status)} | ${escapeHtml(post.sentAt || post.failedAt || "Haijathibitishwa")}</span></div>`).join("") : "<p class=\"small\">Bado hakuna historia ya AI AutoPost.</p>";
   } catch(error) {
     document.getElementById("aiSettingsResult").textContent = error.message;
   }
