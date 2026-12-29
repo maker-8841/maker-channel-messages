@@ -78,7 +78,7 @@ async function readData() {
           id: String(item.id || crypto.randomUUID()),
           title: String(item.title || "Untitled"),
           text: String(item.text ?? item.message ?? ""),
-          mode: item.mode || "manual",
+          mode: "manual",
           status: item.status || "pending",
           createdAt: item.createdAt || new Date().toISOString()
         })),
@@ -269,7 +269,7 @@ app.post("/api/messages", adminOnly, async (req, res) => {
       id: crypto.randomUUID(),
       title,
       text,
-      mode: req.body?.mode === "auto" ? "auto" : "manual",
+      mode: "manual",
       status: "pending",
       createdAt: new Date().toISOString()
     };
@@ -530,6 +530,40 @@ app.delete("/api/messages/:id", adminOnly, async (req, res) => {
     res.status(500).json({
       error: "Imeshindwa kufuta ujumbe."
     });
+  }
+});
+
+// AI AUTOPOST SETTINGS (proxied securely to MAKER-BOT)
+app.get("/api/ai-autopost-settings", adminOnly, async (req, res) => {
+  try {
+    if (!BOT_URL || !BOT_API_KEY) return res.status(503).json({ error: "BOT_URL au BOT_API_KEY haijawekwa." });
+    const response = await fetch(`${BOT_URL}/api/automation/autopost-settings`, {
+      headers: { "x-api-key": BOT_API_KEY },
+      signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json().catch(() => ({}));
+    return res.status(response.status).json(result);
+  } catch (error) {
+    return res.status(502).json({ error: "Imeshindwa kuwasiliana na MAKER-BOT: " + error.message });
+  }
+});
+
+app.put("/api/ai-autopost-settings", adminOnly, async (req, res) => {
+  try {
+    if (!BOT_URL || !BOT_API_KEY) return res.status(503).json({ error: "BOT_URL au BOT_API_KEY haijawekwa." });
+    const response = await fetch(`${BOT_URL}/api/automation/autopost-settings`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "x-api-key": BOT_API_KEY },
+      body: JSON.stringify({
+        enabled: req.body?.enabled === true,
+        intervalMinutes: Number(req.body?.intervalMinutes)
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json().catch(() => ({}));
+    return res.status(response.status).json(result);
+  } catch (error) {
+    return res.status(502).json({ error: "Imeshindwa kuhifadhi mipangilio ya MAKER-BOT: " + error.message });
   }
 });
 
