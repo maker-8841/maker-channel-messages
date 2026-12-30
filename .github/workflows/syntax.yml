@@ -26,6 +26,6 @@ jobs:
           scripts = re.findall(r"<script>([\s\S]*?)</script>", html, re.IGNORECASE)
           if not scripts:
               raise SystemExit("No inline dashboard script found")
-          Path("/tmp/dashboard-check.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/dashboard-check.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/dashboard-check.js
