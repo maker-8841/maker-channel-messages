@@ -39,6 +39,13 @@ button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8
 <div id="panel" style="display:none">
 
 <section class="card">
+<h3>HALI YA MAKER-BOT</h3>
+<p>Angalia kama dashboard inaweza kuwasiliana na MAKER-BOT na kama WhatsApp imeunganishwa. Hakuna API key inayoonyeshwa hapa.</p>
+<button onclick="loadIntegrationStatus()">KAGUA CONNECTION</button>
+<div id="integrationStatus" class="small">Bado haijakaguliwa.</div>
+</section>
+
+<section class="card">
 <h3>AI AUTOPOST SETTINGS</h3>
 <p>AI itatengeneza post za Kiswahili na Kiingereza na kuzituma zenyewe kwenye WhatsApp Channel. Ujumbe unaoandikwa hapa chini unasubiri idhini yako.</p>
 <label><input id="aiEnabled" type="checkbox" style="width:auto;margin-right:8px">Washa AI AutoPost</label>
@@ -103,6 +110,7 @@ async function login() {
     document.getElementById("panel").style.display = "block";
     document.getElementById("loginResult").textContent = "Admin login imefanikiwa.";
     await loadMessages();
+    await loadIntegrationStatus();
     await loadAiSettings();
   } catch(error) {
     key = "";
@@ -131,6 +139,28 @@ async function saveMessage() {
     await loadMessages();
   } catch(error) {
     document.getElementById("result").textContent = error.message;
+  }
+}
+
+async function loadIntegrationStatus() {
+  const output = document.getElementById("integrationStatus");
+  output.textContent = "Inakagua MAKER-BOT...";
+  try {
+    const state = await api("/api/integration-status");
+    const yesNo = value => value === true ? "NDIYO" : value === false ? "HAPANA" : "HAIJAJULIKANA";
+    const lines = [
+      "BOT_URL imewekwa: " + yesNo(state.configured?.botUrl),
+      "BOT_API_KEY imewekwa: " + yesNo(state.configured?.botApiKey),
+      "MAKER-BOT inapatikana: " + yesNo(state.botReachable),
+      "WhatsApp imeunganishwa: " + yesNo(state.whatsappConnected)
+    ];
+    if (state.commandsLoaded !== null && state.commandsLoaded !== undefined) lines.push("Commands: " + state.commandsLoaded);
+    if (state.pluginsFailed !== null && state.pluginsFailed !== undefined) lines.push("Plugins zilizoshindwa: " + state.pluginsFailed);
+    if (state.release) lines.push("Release: " + state.release);
+    if (state.message) lines.push(state.message);
+    output.textContent = lines.join("\n");
+  } catch(error) {
+    output.textContent = "Imeshindikana kukagua: " + error.message;
   }
 }
 

@@ -212,6 +212,54 @@ app.get("/health", (req, res) => {
   });
 });
 
+// Private integration diagnostics. Never return the BOT_API_KEY or its value.
+app.get("/api/integration-status", adminOnly, async (req, res) => {
+  const configured = {
+    botUrl: Boolean(BOT_URL),
+    botApiKey: Boolean(BOT_API_KEY)
+  };
+
+  if (!configured.botUrl || !configured.botApiKey) {
+    return res.json({
+      configured,
+      botReachable: false,
+      whatsappConnected: null,
+      status: "not_configured",
+      message: "Weka BOT_URL na BOT_API_KEY kwenye Config Vars za MAKER CHANNEL MESSAGES."
+    });
+  }
+
+  try {
+    const response = await fetch(`${BOT_URL}/health`, {
+      headers: { "Accept": "application/json" },
+      signal: AbortSignal.timeout(10000)
+    });
+    const health = await response.json().catch(() => ({}));
+
+    return res.json({
+      configured,
+      botReachable: response.ok,
+      httpOk: response.ok,
+      botStatus: health.status || "unknown",
+      whatsappConnected: typeof health.whatsappConnected === "boolean" ? health.whatsappConnected : null,
+      commandsLoaded: Number.isFinite(health.commandsLoaded) ? health.commandsLoaded : null,
+      pluginsFailed: Number.isFinite(health.pluginsFailed) ? health.pluginsFailed : null,
+      release: health.release || null,
+      message: response.ok
+        ? "MAKER-BOT imefikiwa."
+        : "MAKER-BOT imejibu lakini health check haijafaulu."
+    });
+  } catch (error) {
+    return res.json({
+      configured,
+      botReachable: false,
+      whatsappConnected: null,
+      status: "unreachable",
+      message: "Imeshindikana kufikia MAKER-BOT: " + String(error?.message || error).slice(0, 180)
+    });
+  }
+});
+
 app.post("/api/login", (req, res) => {
   const key = String(req.body?.key || "");
 
