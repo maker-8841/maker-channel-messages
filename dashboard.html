@@ -158,7 +158,7 @@ async function loadIntegrationStatus() {
     if (state.pluginsFailed !== null && state.pluginsFailed !== undefined) lines.push("Plugins zilizoshindwa: " + state.pluginsFailed);
     if (state.release) lines.push("Release: " + state.release);
     if (state.message) lines.push(state.message);
-    output.textContent = lines.join("\\n");
+    output.textContent = lines.join("\n");
   } catch(error) {
     output.textContent = "Imeshindikana kukagua: " + error.message;
   }
