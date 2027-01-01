@@ -169,11 +169,14 @@ async function loadAiSettings() {
     const settings = await api("/api/ai-autopost-settings");
     document.getElementById("aiEnabled").checked = settings.enabled === true;
     document.getElementById("aiInterval").value = settings.intervalMinutes || 240;
-    const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "Bado hakuna post iliyotumwa tangu settings mpya kuanzishwa.";
-    document.getElementById("aiSettingsStatus").textContent = "Hali: " + (settings.enabled ? "IMEWASHWA" : "IMEZIMWA") + " | Muda: kila dakika " + settings.intervalMinutes + " | Post ya mwisho: " + last;
+    const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "Bado hakuna post iliyotumwa.";
+    const scheduler = settings.schedulerRunning ? "INAENDELEA" : "HAIENDI";
+    const whatsapp = settings.whatsappConnected ? "IMEUNGANISHWA" : "HAIJAUNGANISHWA";
+    const error = settings.lastError ? " | KOSA LA MWISHO: " + settings.lastError : "";
+    document.getElementById("aiSettingsStatus").textContent = "AutoPost: " + (settings.enabled ? "IMEWASHWA" : "IMEZIMWA") + " | Ratiba: " + scheduler + " | WhatsApp: " + whatsapp + " | Muda: kila dakika " + settings.intervalMinutes + " | Post ya mwisho: " + last + error;
     document.getElementById("aiSettingsResult").textContent = "";
     const history = Array.isArray(settings.recentPosts) ? settings.recentPosts : [];
-    document.getElementById("aiPostHistory").innerHTML = history.length ? history.map(post => `<div class="message"><b>${escapeHtml(post.title)}</b><p>${escapeHtml(post.content || "")}</p><span class="small">${escapeHtml(post.status)} | ${escapeHtml(post.sentAt || post.failedAt || "Haijathibitishwa")}</span></div>`).join("") : "<p class=\"small\">Bado hakuna historia ya AI AutoPost.</p>";
+    document.getElementById("aiPostHistory").innerHTML = history.length ? history.map(post => `<div class="message"><b>${escapeHtml(post.title)}</b><p>${escapeHtml(post.content || "")}</p><span class="small">${escapeHtml(post.status)} | ${escapeHtml(post.sentAt || post.failedAt || "Haijathibitishwa")}${post.language ? " | " + escapeHtml(post.language) : ""}${post.error ? " | KOSA: " + escapeHtml(post.error) : ""}</span></div>`).join("") : "<p class=\"small\">Bado hakuna historia ya AI AutoPost.</p>";
   } catch(error) {
     document.getElementById("aiSettingsResult").textContent = error.message;
   }
