@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { Pool } from "pg";
 
 dotenv.config();
 
@@ -14,6 +15,7 @@ const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
 const BOT_URL = (process.env.BOT_URL || "").replace(/\/+$/, "");
 const BOT_API_KEY = process.env.BOT_API_KEY || "";
 const DATA_FILE = path.join(process.cwd(), "messages.json");
+const DATABASE_URL = process.env.DATABASE_URL || "";
 
 app.use(helmet({ contentSecurityPolicy: false }));
 
@@ -26,20 +28,80 @@ const DEFAULT_SETTINGS = {
 };
 
 let dataLock = Promise.resolve();
-let migrationPromise = null;
-
+let poolPromise = null;
 const approvalLocks = new Set();
+
+async function getPool() {
+  if (!DATABASE_URL) {
+    throw new Error("DATABASE_URL haijawekwa. Weka Supabase PostgreSQL URI kwenye Heroku Config Vars.");
+  }
+  if (!poolPromise) {
+    poolPromise = Promise.resolve().then(() => {
+      const pool = new Pool({
+        connectionString: DATABASE_URL,
+        ssl: { rejectUnauthorized: true },
+        max: 5,
+        connectionTimeoutMillis: 10000,
+        idleTimeoutMillis: 30000
+      });
+      pool.on("error", error => {
+        console.error("[CHANNEL STORE] PostgreSQL pool error:", error?.message || error);
+      });
+      return pool;
+    }).catch(error => {
+      poolPromise = null;
+      throw error;
+    });
+  }
+  return poolPromise;
+}
+
+function normalizeData(value) {
+  if (Array.isArray(value)) {
+    return {
+      messages: value.map(item => ({
+        id: String(item.id || crypto.randomUUID()),
+        title: String(item.title || "Untitled"),
+        text: String(item.text ?? item.message ?? ""),
+        mode: "manual",
+        status: item.status || "pending",
+        createdAt: item.createdAt || new Date().toISOString()
+      })),
+      settings: { ...DEFAULT_SETTINGS },
+      history: []
+    };
+  }
+
+  const parsed = value && typeof value === "object" ? value : {};
+  return {
+    messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+    settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+    history: Array.isArray(parsed.history) ? parsed.history : []
+  };
+}
+
+async function seedFromMessagesFile() {
+  try {
+    const raw = await fs.readFile(DATA_FILE, "utf8");
+    return normalizeData(JSON.parse(raw));
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return { messages: [], settings: { ...DEFAULT_SETTINGS }, history: [] };
+    }
+    throw error;
+  }
+}
 
 async function saveData(data) {
   const operation = dataLock.then(async () => {
-    const tempFile = DATA_FILE + ".tmp";
-
-    await fs.writeFile(
-      tempFile,
-      JSON.stringify(data, null, 2)
+    const pool = await getPool();
+    const payload = JSON.stringify(normalizeData(data));
+    await pool.query(
+      "INSERT INTO maker_private.channel_message_store (id, payload, updated_at) " +
+      "VALUES (1, $1::jsonb, NOW()) " +
+      "ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()",
+      [payload]
     );
-
-    await fs.rename(tempFile, DATA_FILE);
   });
 
   dataLock = operation.catch(() => {});
@@ -47,68 +109,29 @@ async function saveData(data) {
 }
 
 async function readData() {
-  let raw;
+  const pool = await getPool();
+  let result = await pool.query(
+    "SELECT payload FROM maker_private.channel_message_store WHERE id = 1"
+  );
 
-  try {
-    raw = await fs.readFile(DATA_FILE, "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") {
-      return {
-        messages: [],
-        settings: { ...DEFAULT_SETTINGS },
-        history: []
-      };
-    }
-
-    throw error;
+  // Seed the private database once from the repository's existing messages.json.
+  // After seeding, the JSON file is never used as a live data store.
+  if (!result.rows.length) {
+    const seed = await seedFromMessagesFile();
+    await pool.query(
+      "INSERT INTO maker_private.channel_message_store (id, payload, updated_at) " +
+      "VALUES (1, $1::jsonb, NOW()) ON CONFLICT (id) DO NOTHING",
+      [JSON.stringify(seed)]
+    );
+    result = await pool.query(
+      "SELECT payload FROM maker_private.channel_message_store WHERE id = 1"
+    );
   }
 
-  const parsed = JSON.parse(raw);
-
-  // Rekebisha legacy messages.json mara moja.
-  if (Array.isArray(parsed)) {
-    if (migrationPromise) {
-      await migrationPromise;
-      return readData();
-    }
-
-    migrationPromise = (async () => {
-      const migrated = {
-        messages: parsed.map(item => ({
-          id: String(item.id || crypto.randomUUID()),
-          title: String(item.title || "Untitled"),
-          text: String(item.text ?? item.message ?? ""),
-          mode: "manual",
-          status: item.status || "pending",
-          createdAt: item.createdAt || new Date().toISOString()
-        })),
-        settings: { ...DEFAULT_SETTINGS },
-        history: []
-      };
-
-      await saveData(migrated);
-      return migrated;
-    })();
-
-    try {
-      return await migrationPromise;
-    } finally {
-      migrationPromise = null;
-    }
+  if (!result.rows.length) {
+    throw new Error("Supabase channel message store haikuweza kuanzishwa.");
   }
-
-  return {
-    messages: Array.isArray(parsed.messages)
-      ? parsed.messages
-      : [],
-    settings: {
-      ...DEFAULT_SETTINGS,
-      ...(parsed.settings || {})
-    },
-    history: Array.isArray(parsed.history)
-      ? parsed.history
-      : []
-  };
+  return normalizeData(result.rows[0].payload);
 }
 
 function adminOnly(req, res, next) {
