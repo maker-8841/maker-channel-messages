@@ -49,9 +49,9 @@ button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8
 <h3>AI AUTOPOST SETTINGS</h3>
 <p>AI itatengeneza post za Kiswahili na Kiingereza na kuzituma zenyewe kwenye WhatsApp Channel. Ujumbe unaoandikwa hapa chini unasubiri idhini yako.</p>
 <label><input id="aiEnabled" type="checkbox" style="width:auto;margin-right:8px">Washa AI AutoPost</label>
-<label for="aiInterval">Tuma kila baada ya dakika (15 hadi 10,080)</label>
-<input id="aiInterval" type="number" min="15" max="10080" step="15" value="240">
-<p class="small">Mfano: 60 = saa 1, 240 = saa 4, 1440 = siku 1.</p>
+<label for="aiInterval">Tuma kila baada ya dakika (240 hadi 10,080; angalau saa 4)</label>
+<input id="aiInterval" type="number" min="240" max="10080" step="60" value="240">
+<p class="small">Mfano: 240 = saa 4 (muda wa chini), 360 = saa 6, 1440 = siku 1.</p>
 <button onclick="saveAiSettings()">HIFADHI MIPANGILIO</button>
 <button onclick="loadAiSettings()">REFRESH</button>
 <div id="aiSettingsResult"></div>
