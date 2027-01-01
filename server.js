@@ -244,9 +244,10 @@ app.get("/api/integration-status", adminOnly, async (req, res) => {
       whatsappConnected: typeof health.whatsappConnected === "boolean" ? health.whatsappConnected : null,
       commandsLoaded: Number.isFinite(health.commandsLoaded) ? health.commandsLoaded : null,
       pluginsFailed: Number.isFinite(health.pluginsFailed) ? health.pluginsFailed : null,
+      diagnostics: health.diagnostics || null,
       release: health.release || null,
       message: response.ok
-        ? "MAKER-BOT imefikiwa."
+        ? (health.status === "ok" ? "MAKER-BOT imefikiwa na ukaguzi wa afya umefaulu." : "MAKER-BOT imefikiwa lakini kuna mambo yanahitaji kufuatiliwa.")
         : "MAKER-BOT imejibu lakini health check haijafaulu."
     });
   } catch (error) {
