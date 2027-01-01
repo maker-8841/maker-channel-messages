@@ -156,6 +156,23 @@ async function loadIntegrationStatus() {
     ];
     if (state.commandsLoaded !== null && state.commandsLoaded !== undefined) lines.push("Commands: " + state.commandsLoaded);
     if (state.pluginsFailed !== null && state.pluginsFailed !== undefined) lines.push("Plugins zilizoshindwa: " + state.pluginsFailed);
+    if (state.diagnostics) {
+      lines.push("SYSTEM HEALTH: " + String(state.diagnostics.level || "unknown").toUpperCase());
+      lines.push("AutoPost imewezeshwa: " + yesNo(state.diagnostics.autoPostEnabled));
+      lines.push("Scheduler inaendelea: " + yesNo(state.diagnostics.schedulerRunning));
+      const issues = Array.isArray(state.diagnostics.issues) ? state.diagnostics.issues : [];
+      if (issues.length) {
+        lines.push("----- MATATIZO NA MAPENDEKEZO -----");
+        issues.forEach((issue, index) => {
+          lines.push((index + 1) + ". [" + String(issue.level || "info").toUpperCase() + "] " + issue.title);
+          if (issue.detail) lines.push("Tatizo: " + issue.detail);
+          if (issue.recommendation) lines.push("Suluhisho: " + issue.recommendation);
+        });
+      } else {
+        lines.push("Hakuna tatizo lililogunduliwa kwenye ukaguzi huu.");
+      }
+      lines.push("Ukaguzi wa mwisho: " + (state.diagnostics.checkedAt || "HAUJULIKANI"));
+    }
     if (state.release) lines.push("Release: " + state.release);
     if (state.message) lines.push(state.message);
     output.textContent = lines.join("\n");
