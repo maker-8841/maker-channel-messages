@@ -278,7 +278,26 @@ function showView(viewId) {
   if (!valid.includes(viewId)) viewId = "overview";
   document.querySelectorAll(".page-view").forEach(view => view.classList.toggle("active", view.id === viewId));
   document.querySelectorAll(".dash-nav a").forEach(link => link.classList.toggle("active", link.dataset.view === viewId));
-  if (history.replaceState) history.replaceState(null, "", "#" + viewId);
+  if (activeChannelId) {
+    const short = CHANNEL_INFO[activeChannelId].short;
+    const headings = {
+      assistant: ["AI ASSISTANT", "AI Assistant — " + short],
+      channels: ["CHANNEL DETAILS", "Channel Details"],
+      connection: ["BOT CONNECTION", "Connection"],
+      autopost: ["AUTOPOST SETTINGS", "AutoPost — " + short],
+      compose: ["MESSAGE EDITOR", "Compose — " + short],
+      queue: ["MESSAGE QUEUE", "Queue — " + short]
+    };
+    const heading = headings[viewId];
+    const page = document.getElementById(viewId);
+    if (heading && page) {
+      const kicker = page.querySelector(".page-kicker");
+      const title = page.querySelector(".page-heading h1");
+      if (kicker) kicker.textContent = heading[0] + " · " + short;
+      if (title) title.textContent = heading[1];
+    }
+  }
+  if (history.replaceState) history.replaceState(null, "", activeChannelId ? "#" + activeChannelId + "/" + viewId : "#overview");
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("DOMContentLoaded", () => {
