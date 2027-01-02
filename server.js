@@ -652,7 +652,8 @@ app.put("/api/ai-autopost-settings", adminOnly, async (req, res) => {
       headers: { "Content-Type": "application/json", "x-api-key": BOT_API_KEY },
       body: JSON.stringify({
         enabled: req.body?.enabled === true,
-        intervalMinutes: Number(req.body?.intervalMinutes)
+        intervalMinutes: Number(req.body?.intervalMinutes),
+        channelId: String(req.body?.channelId || DEFAULT_CHANNEL_ID)
       }),
       signal: AbortSignal.timeout(15000)
     });
