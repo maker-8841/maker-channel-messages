@@ -1,104 +1,148 @@
 
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAKER CHANNEL MESSAGES</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--line:#263b54;--muted:#91a5bd;--text:#edf5ff;--blue:#39a8ff}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% -10%,#12365a 0,transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;padding:22px}
-header,.card{background:linear-gradient(145deg,#112134,#0c1827);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 38px #0003}
-header{max-width:1120px;margin:0 auto 18px;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-header h1{margin:0;color:#72c5ff;font-size:clamp(20px,3vw,28px)}header p{margin:7px 0 0;color:var(--muted);font-size:13px}
-header .small{border:1px solid #285477;color:#8fd0ff;padding:8px 11px;border-radius:30px;font-size:11px;font-weight:800}
-#panel{max-width:1120px;margin:auto}.card{padding:20px;margin:0 0 15px;scroll-margin-top:16px}
-h3{margin:0 0 14px;font-size:16px}h4{margin:18px 0 10px;font-size:13px;color:#c4d8ee}
-p{color:#aebed1;line-height:1.65;white-space:pre-wrap;font-size:13px}.small{font-size:11px;color:var(--muted)}
-label{display:block;color:#c5d5e7;font-size:12px;margin:12px 0 6px}
-input,textarea,select{width:100%;padding:13px 14px;background:#071321;color:#f3f8ff;border:1px solid #304a66;border-radius:10px;margin:7px 0 12px;font:inherit;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #39a8ff22}
-textarea{min-height:160px;resize:vertical;line-height:1.6}
-button{padding:11px 15px;background:#147fc1;color:white;border:1px solid #2995d7;border-radius:10px;font-weight:800;font-size:11px;letter-spacing:.04em;margin:4px 5px 4px 0;cursor:pointer}
+:root{color-scheme:dark;--bg:#07111e;--surface:#101e2e;--surface2:#0b1726;--line:#263b51;--muted:#8fa5bd;--text:#edf5ff;--blue:#36aaff;--green:#28c985;--red:#ff6878;--amber:#efb84f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% 0%,#123354 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+button,input,textarea{font:inherit}
+.app-header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid #21364b;background:#091523;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#147fc1,#21b8db);font-weight:900;color:#fff;font-size:15px;box-shadow:0 6px 20px #0786c344}
+.brand-title{font-size:14px;font-weight:900;letter-spacing:.06em}.brand-sub{font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.1em}
+.header-status{font-size:10px;font-weight:800;letter-spacing:.09em;border:1px solid #275675;background:#0d2235;color:#8dd3ff;border-radius:30px;padding:9px 12px}
+.login-wrap{max-width:440px;margin:8vh auto;padding:0 18px}.login-card,.card{background:linear-gradient(145deg,#112134,#0c1827);border:1px solid var(--line);border-radius:17px;box-shadow:0 15px 38px #0003}
+.login-card{padding:25px}.login-card h2{margin:0 0 8px;font-size:20px}.login-card p{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 17px}
+.login-label,label{display:block;color:#c5d5e7;font-size:11px;font-weight:700;margin:12px 0 7px}
+input,textarea{width:100%;padding:13px 14px;background:#071321;color:#f3f8ff;border:1px solid #304a66;border-radius:10px;margin:0 0 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #39a8ff22}
+textarea{min-height:190px;resize:vertical;line-height:1.65}
+button{padding:11px 15px;background:#147fc1;color:white;border:1px solid #2995d7;border-radius:10px;font-weight:800;font-size:10px;letter-spacing:.05em;margin:4px 5px 4px 0;cursor:pointer;transition:filter .15s}
 button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
-.danger{background:#57232e;border-color:#873b49;color:#ffb4bc}.approve{background:#11633f;border-color:#21885b;color:#a6f1c8}
+#login button{width:100%;margin:5px 0}.danger{background:#57232e;border-color:#873b49;color:#ffb4bc}.approve{background:#11633f;border-color:#21885b;color:#a6f1c8}
 #result,#loginResult,#aiSettingsResult{color:#74caff;white-space:pre-wrap;font-size:12px;margin-top:10px}
-#login{max-width:480px;margin:40px auto}#login button{width:100%;margin:8px 0}
-.dash-nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px;margin-bottom:15px;background:#091625e8;border:1px solid var(--line);border-radius:14px;position:sticky;top:8px;z-index:5}
-.dash-nav a{color:#bdd2e8;text-decoration:none;padding:10px 13px;border-radius:9px;font-size:11px;font-weight:800}.dash-nav a:hover{background:#18324d;color:#fff}
-.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:15px}
-.summary-item{background:#0b1727;border:1px solid var(--line);border-radius:13px;padding:14px}.summary-item span{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.07em}.summary-item b{display:block;font-size:23px;margin-top:7px}
-#integrationStatus,#aiSettingsStatus{background:#091726;border:1px solid var(--line);border-radius:11px;padding:13px;white-space:pre-wrap;line-height:1.7;margin-top:12px;font-size:12px;color:#bfd4e9}
-.message{background:linear-gradient(140deg,#0c1b2d,#0a1523);border:1px solid #2b415a;padding:16px;border-radius:13px;margin-top:11px;overflow-wrap:anywhere}
-.message b{font-size:13px;color:#eaf4ff}.message p{margin:9px 0;max-height:220px;overflow:auto}.message .small{display:block;padding-top:8px;border-top:1px solid #24384e}
+.app-layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:0 auto;min-height:calc(100vh - 76px)}
+.sidebar{padding:24px 15px;border-right:1px solid #20364c;background:#091523;position:sticky;top:76px;height:calc(100vh - 76px);display:flex;flex-direction:column;gap:7px}
+.nav-caption{font-size:9px;letter-spacing:.16em;font-weight:900;color:#66809b;padding:5px 12px 10px}
+.dash-nav{display:flex;flex-direction:column;gap:5px}
+.dash-nav a{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:10px;color:#9fb4ca;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.02em;border:1px solid transparent;transition:background .15s,color .15s}
+.dash-nav a .nav-icon{width:22px;text-align:center;font-size:15px;color:#80bce5}
+.dash-nav a:hover{background:#11283e;color:#fff}
+.dash-nav a.active{background:linear-gradient(90deg,#123a5b,#10263b);border-color:#245579;color:#f2f8ff}
+.sidebar-foot{margin-top:auto;padding:13px;border:1px solid #233a51;background:#0c1b2b;border-radius:12px;color:#8fa5bd;font-size:10px;line-height:1.6}
+.main-content{min-width:0;padding:28px clamp(16px,3vw,38px) 60px}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;margin-bottom:22px}
+.page-heading h1{font-size:24px;letter-spacing:-.03em;margin:0}.page-heading p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.page-kicker{font-size:9px;letter-spacing:.16em;color:#68bfff;font-weight:900;margin-bottom:8px}
+.page-view{display:none;animation:fadeIn .18s ease}.page-view.active{display:block}
+@keyframes fadeIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.card{padding:21px;margin:0 0 15px}.card h3{margin:0 0 9px;font-size:15px}.card h4{margin:20px 0 10px;font-size:12px;color:#c4d8ee}
+.card>p{color:#9fb3c8;line-height:1.65;font-size:12px;margin:0 0 14px}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:16px}
+.summary-item{background:#0b1727;border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0}
+.summary-item span{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.1em}.summary-item b{display:block;font-size:25px;margin-top:8px}
+#integrationStatus,#aiSettingsStatus{background:#091726;border:1px solid var(--line);border-radius:11px;padding:14px;white-space:pre-wrap;line-height:1.75;margin-top:12px;font-size:11px;color:#bfd4e9}
+.small{font-size:10px;color:var(--muted);line-height:1.6}
+#aiEnabled{width:auto;margin:0 8px 0 0;accent-color:var(--green)}
+.message{background:linear-gradient(140deg,#0c1b2d,#0a1523);border:1px solid #2b415a;padding:16px;border-radius:13px;overflow-wrap:anywhere}
+.message b{font-size:12px;color:#eaf4ff}.message p{margin:9px 0;max-height:200px;overflow:auto;color:#aebed1;line-height:1.6;font-size:12px;white-space:pre-wrap}.message .small{display:block;padding-top:8px;border-top:1px solid #24384e}
 #aiPostHistory,#messages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#aiPostHistory .message,#messages .message{margin:0}
-#aiPostHistory .message p{max-height:150px}#messages .message p{max-height:180px;overflow:auto}#messages button{margin-top:12px}
-#aiEnabled{width:auto;margin-right:8px;accent-color:#20c77a}
-@media(max-width:760px){body{padding:12px}header{padding:17px;align-items:flex-start;flex-direction:column;border-radius:14px}.card{padding:15px;border-radius:14px}.dash-nav{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.dash-nav a{text-align:center;padding:10px 4px;font-size:10px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#messages,#aiPostHistory{grid-template-columns:1fr}}
-@media(max-width:380px){.summary-item{padding:11px}.summary-item b{font-size:20px}.dash-nav a{font-size:9px}}
+#messages button{margin-top:12px}
+.empty-state{padding:24px;text-align:center;border:1px dashed #344b63;border-radius:12px;color:#8fa5bd;font-size:12px}
+@media(max-width:900px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.sidebar{padding:20px 10px}.main-content{padding:22px 18px 50px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.app-header{height:64px;padding:0 15px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.header-status{font-size:9px;padding:7px 9px}.app-layout{display:block;min-height:calc(100vh - 64px)}.sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;height:auto;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #29415a;background:#091523f5;backdrop-filter:blur(14px)}.nav-caption,.sidebar-foot{display:none}.dash-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.dash-nav a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;border-radius:9px;font-size:8px;letter-spacing:0;text-align:center}.dash-nav a .nav-icon{font-size:16px;width:auto}.main-content{padding:22px 13px calc(96px + env(safe-area-inset-bottom))}.page-heading{align-items:flex-start;margin-bottom:16px}.page-heading h1{font-size:21px}.card{padding:16px;border-radius:14px}.summary-grid{gap:8px}.summary-item{padding:13px}.summary-item b{font-size:22px}#messages,#aiPostHistory{grid-template-columns:1fr}}
+@media(max-width:360px){.dash-nav a{font-size:7px}.summary-item span{font-size:8px}.summary-item{padding:11px}}
 </style>
 </head>
 <body>
 
-<header>
-<h1>MAKER CHANNEL MESSAGES</h1>
-<p>MAKER BOY BLACK | Channel Management System</p>
-<span class="small">WhatsApp Channel Dashboard</span>
+<header class="app-header">
+  <div class="brand"><div class="brand-mark">M</div><div><div class="brand-title">MAKER CHANNEL MESSAGES</div><div class="brand-sub">CHANNEL OPERATIONS</div></div></div>
+  <span class="header-status">WHATSAPP CHANNEL</span>
 </header>
 
-<section class="card">
-<h3>Admin Login</h3>
-<input id="adminKey" type="password" placeholder="Weka Admin Key">
-<button onclick="login()">LOGIN</button>
-<div id="loginResult"></div>
+<section class="login-wrap" id="login">
+  <div class="login-card">
+    <div class="page-kicker">SECURE ADMIN ACCESS</div>
+    <h2>Welcome back</h2>
+    <p>Sign in to manage Channel messages, connection status and automated posts.</p>
+    <label class="login-label" for="adminKey">Admin Key</label>
+    <input id="adminKey" type="password" placeholder="Enter Admin Key">
+    <button onclick="login()">SIGN IN</button>
+    <div id="loginResult"></div>
+  </div>
 </section>
 
-<div id="panel" style="display:none">
-<nav class="dash-nav" aria-label="Dashboard navigation"><a href="#overview">MUHTASARI</a><a href="#connection">CONNECTION</a><a href="#autopost">AUTOPOST</a><a href="#compose">ANDIKA POST</a><a href="#queue">UJUMBE</a></nav>
-<section class="summary-grid" id="overview"><div class="summary-item"><span>UJUMBE PENDING</span><b id="pendingCount">0</b></div><div class="summary-item"><span>UJUMBE SENT</span><b id="sentCount">0</b></div><div class="summary-item"><span>UJUMBE REJECTED</span><b id="rejectedCount">0</b></div><div class="summary-item"><span>AI AUTOPOST</span><b id="aiStateCount">--</b></div></section>
-
-<section class="card" id="connection">
-<h3>HALI YA MAKER-BOT</h3>
-<p>Angalia kama dashboard inaweza kuwasiliana na MAKER-BOT na kama WhatsApp imeunganishwa. Hakuna API key inayoonyeshwa hapa.</p>
-<button onclick="loadIntegrationStatus()">KAGUA CONNECTION</button>
-<div id="integrationStatus" class="small">Bado haijakaguliwa.</div>
-</section>
-
-<section class="card" id="autopost">
-<h3>AI AUTOPOST SETTINGS</h3>
-<p>AI itatengeneza post za Kiswahili na Kiingereza na kuzituma zenyewe kwenye WhatsApp Channel. Ujumbe unaoandikwa hapa chini unasubiri idhini yako.</p>
-<label><input id="aiEnabled" type="checkbox" style="width:auto;margin-right:8px">Washa AI AutoPost</label>
-<label for="aiInterval">Tuma kila baada ya dakika (240 hadi 10,080; angalau saa 4)</label>
-<input id="aiInterval" type="number" min="240" max="10080" step="60" value="240">
-<p class="small">Mfano: 240 = saa 4 (muda wa chini), 360 = saa 6, 1440 = siku 1.</p>
-<button onclick="saveAiSettings()">HIFADHI MIPANGILIO</button>
-<button onclick="loadAiSettings()">REFRESH</button>
-<div id="aiSettingsResult"></div>
-<div id="aiSettingsStatus" class="small"></div>
-<h4>AI AutoPost History</h4>
-<div id="aiPostHistory"></div>
-</section>
-
-<section class="card" id="compose">
-<h3>Andika Ujumbe Mpya</h3>
-<input id="title" placeholder="Kichwa cha ujumbe">
-<textarea id="message" placeholder="Andika ujumbe..."></textarea>
-<p class="small">Ujumbe huu utasubiri approval yako kabla ya kutumwa.</p>
-<button onclick="saveMessage()">HIFADHI UJUMBE</button>
-<div id="result"></div>
-</section>
-
-<section class="card" id="queue">
-<h3>Ujumbe Uliohifadhiwa</h3>
-<button onclick="loadMessages()">REFRESH</button>
-<div id="messages"></div>
-</section>
-
+<div id="panel" class="app-layout" style="display:none">
+  <aside class="sidebar">
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="dash-nav" aria-label="Main navigation">
+      <a href="#overview" class="active" data-view="overview"><span class="nav-icon">⌂</span><span>Overview</span></a>
+      <a href="#connection" data-view="connection"><span class="nav-icon">◉</span><span>Connection</span></a>
+      <a href="#autopost" data-view="autopost"><span class="nav-icon">✦</span><span>AI AutoPost</span></a>
+      <a href="#compose" data-view="compose"><span class="nav-icon">＋</span><span>Compose</span></a>
+      <a href="#queue" data-view="queue"><span class="nav-icon">▤</span><span>Message Queue</span></a>
+    </nav>
+    <div class="sidebar-foot">MAKER-TECH<br>WhatsApp Channel Management</div>
+  </aside>
+  <main class="main-content">
+    <section class="page-view active" id="overview">
+      <div class="page-heading"><div><div class="page-kicker">WORKSPACE OVERVIEW</div><h1>Overview</h1><p>Quick view of your Channel messaging activity.</p></div></div>
+      <div class="summary-grid">
+        <div class="summary-item"><span>PENDING MESSAGES</span><b id="pendingCount">0</b></div>
+        <div class="summary-item"><span>SENT MESSAGES</span><b id="sentCount">0</b></div>
+        <div class="summary-item"><span>REJECTED MESSAGES</span><b id="rejectedCount">0</b></div>
+        <div class="summary-item"><span>AI AUTOPOST</span><b id="aiStateCount">--</b></div>
+      </div>
+      <section class="card"><h3>Channel at a glance</h3><p>Use the navigation to check the bot connection, configure automatic posts, compose a message or review the approval queue.</p><button onclick="showView('connection')">CHECK CONNECTION</button><button onclick="showView('compose')">CREATE MESSAGE</button></section>
+    </section>
+    <section class="page-view" id="connection">
+      <div class="page-heading"><div><div class="page-kicker">SYSTEM STATUS</div><h1>Connection</h1><p>Check the link between this dashboard and MAKER BOT.</p></div></div>
+      <section class="card"><h3>MAKER BOT Connection</h3><p>Check whether the bot server is reachable and WhatsApp is connected. Private API keys are never shown here.</p><button onclick="loadIntegrationStatus()">REFRESH CONNECTION</button><div id="integrationStatus" class="small">Not checked yet.</div></section>
+    </section>
+    <section class="page-view" id="autopost">
+      <div class="page-heading"><div><div class="page-kicker">AUTOMATION</div><h1>AI AutoPost</h1><p>Manage automatic Channel posts and review recent activity.</p></div></div>
+      <section class="card"><h3>AutoPost Settings</h3><p>AI creates posts in English and Kiswahili and publishes them to your WhatsApp Channel. Messages composed manually still require your approval.</p>
+        <label><input id="aiEnabled" type="checkbox">Enable AI AutoPost</label>
+        <label for="aiInterval">Posting interval (minutes; minimum 240)</label>
+        <input id="aiInterval" type="number" min="240" max="10080" step="60" value="240">
+        <p class="small">Examples: 240 = 4 hours, 360 = 6 hours, 1440 = 1 day.</p>
+        <button onclick="saveAiSettings()">SAVE SETTINGS</button><button onclick="loadAiSettings()">REFRESH</button>
+        <div id="aiSettingsResult"></div><div id="aiSettingsStatus" class="small"></div>
+        <h4>Recent AutoPost Activity</h4><div id="aiPostHistory"></div>
+      </section>
+    </section>
+    <section class="page-view" id="compose">
+      <div class="page-heading"><div><div class="page-kicker">MESSAGE EDITOR</div><h1>Compose Message</h1><p>Write a Channel message and submit it for approval.</p></div></div>
+      <section class="card"><h3>New Channel Message</h3><label for="title">Message title</label><input id="title" placeholder="Enter a message title"><label for="message">Message content</label><textarea id="message" placeholder="Write your Channel message..."></textarea><p class="small">Your message will remain pending until you approve it.</p><button onclick="saveMessage()">SAVE MESSAGE</button><div id="result"></div></section>
+    </section>
+    <section class="page-view" id="queue">
+      <div class="page-heading"><div><div class="page-kicker">MESSAGE MANAGEMENT</div><h1>Message Queue</h1><p>Review, approve, reject or delete saved messages.</p></div></div>
+      <section class="card"><h3>Saved Messages</h3><button onclick="loadMessages()">REFRESH QUEUE</button><div id="messages"></div></section>
+    </section>
+  </main>
 </div>
 
 <script>
 let key = "";
+
+function showView(viewId) {
+  const valid = ["overview","connection","autopost","compose","queue"];
+  if (!valid.includes(viewId)) viewId = "overview";
+  document.querySelectorAll(".page-view").forEach(view => view.classList.toggle("active", view.id === viewId));
+  document.querySelectorAll(".dash-nav a").forEach(link => link.classList.toggle("active", link.dataset.view === viewId));
+  if (history.replaceState) history.replaceState(null, "", "#" + viewId);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".dash-nav a[data-view]").forEach(link => link.addEventListener("click", event => {
+    event.preventDefault();
+    showView(link.dataset.view);
+  }));
+});
 
 async function api(url, options={}) {
   options.headers = {
@@ -121,13 +165,15 @@ async function login() {
   key = document.getElementById("adminKey").value.trim();
 
   if(!key) {
-    alert("Weka Admin Key");
+    alert("Enter Admin Key");
     return;
   }
 
   try {
     await api("/api/messages");
-    document.getElementById("panel").style.display = "block";
+    document.getElementById("login").style.display = "none";
+    document.getElementById("panel").style.display = "grid";
+    showView("overview");
     document.getElementById("loginResult").textContent = "Admin login imefanikiwa.";
     await loadMessages();
     await loadIntegrationStatus();
@@ -153,7 +199,7 @@ async function saveMessage() {
       body: JSON.stringify({title, text, mode: "manual"})
     });
 
-    document.getElementById("result").textContent = "Ujumbe umehifadhiwa.";
+    document.getElementById("result").textContent = "Message saved and added to the approval queue.";
     document.getElementById("title").value = "";
     document.getElementById("message").value = "";
     await loadMessages();
@@ -167,37 +213,37 @@ async function loadIntegrationStatus() {
   output.textContent = "Inakagua MAKER-BOT...";
   try {
     const state = await api("/api/integration-status");
-    const yesNo = value => value === true ? "NDIYO" : value === false ? "HAPANA" : "HAIJAJULIKANA";
+    const yesNo = value => value === true ? "YES" : value === false ? "NO" : "UNKNOWN";
     const lines = [
-      "BOT_URL imewekwa: " + yesNo(state.configured?.botUrl),
-      "BOT_API_KEY imewekwa: " + yesNo(state.configured?.botApiKey),
-      "MAKER-BOT inapatikana: " + yesNo(state.botReachable),
-      "WhatsApp imeunganishwa: " + yesNo(state.whatsappConnected)
+      "Bot URL configured: " + yesNo(state.configured?.botUrl),
+      "Bot API key configured: " + yesNo(state.configured?.botApiKey),
+      "MAKER BOT reachable: " + yesNo(state.botReachable),
+      "WhatsApp connected: " + yesNo(state.whatsappConnected)
     ];
     if (state.commandsLoaded !== null && state.commandsLoaded !== undefined) lines.push("Commands: " + state.commandsLoaded);
     if (state.pluginsFailed !== null && state.pluginsFailed !== undefined) lines.push("Plugins zilizoshindwa: " + state.pluginsFailed);
     if (state.diagnostics) {
       lines.push("SYSTEM HEALTH: " + String(state.diagnostics.level || "unknown").toUpperCase());
-      lines.push("AutoPost imewezeshwa: " + yesNo(state.diagnostics.autoPostEnabled));
-      lines.push("Scheduler inaendelea: " + yesNo(state.diagnostics.schedulerRunning));
+      lines.push("AutoPost enabled: " + yesNo(state.diagnostics.autoPostEnabled));
+      lines.push("Scheduler running: " + yesNo(state.diagnostics.schedulerRunning));
       const issues = Array.isArray(state.diagnostics.issues) ? state.diagnostics.issues : [];
       if (issues.length) {
-        lines.push("----- MATATIZO NA MAPENDEKEZO -----");
+        lines.push("----- ISSUES AND RECOMMENDATIONS -----");
         issues.forEach((issue, index) => {
           lines.push((index + 1) + ". [" + String(issue.level || "info").toUpperCase() + "] " + issue.title);
-          if (issue.detail) lines.push("Tatizo: " + issue.detail);
-          if (issue.recommendation) lines.push("Suluhisho: " + issue.recommendation);
+          if (issue.detail) lines.push("Issue: " + issue.detail);
+          if (issue.recommendation) lines.push("Recommendation: " + issue.recommendation);
         });
       } else {
-        lines.push("Hakuna tatizo lililogunduliwa kwenye ukaguzi huu.");
+        lines.push("No issues were found during this check.");
       }
-      lines.push("Ukaguzi wa mwisho: " + (state.diagnostics.checkedAt || "HAUJULIKANI"));
+      lines.push("Last checked: " + (state.diagnostics.checkedAt || "HAUJULIKANI"));
     }
     if (state.release) lines.push("Release: " + state.release);
     if (state.message) lines.push(state.message);
     output.textContent = lines.join("\n");
   } catch(error) {
-    output.textContent = "Imeshindikana kukagua: " + error.message;
+    output.textContent = "Connection check failed: " + error.message;
   }
 }
 
@@ -207,14 +253,14 @@ async function loadAiSettings() {
     document.getElementById("aiEnabled").checked = settings.enabled === true;
     document.getElementById("aiStateCount").textContent = settings.enabled === true ? "ON" : "OFF";
     document.getElementById("aiInterval").value = settings.intervalMinutes || 240;
-    const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "Bado hakuna post iliyotumwa.";
-    const scheduler = settings.schedulerRunning ? "INAENDELEA" : "HAIENDI";
-    const whatsapp = settings.whatsappConnected ? "IMEUNGANISHWA" : "HAIJAUNGANISHWA";
-    const error = settings.lastError ? " | KOSA LA MWISHO: " + settings.lastError : "";
-    document.getElementById("aiSettingsStatus").textContent = "AutoPost: " + (settings.enabled ? "IMEWASHWA" : "IMEZIMWA") + " | Ratiba: " + scheduler + " | WhatsApp: " + whatsapp + " | Muda: kila dakika " + settings.intervalMinutes + " | Post ya mwisho: " + last + error;
+    const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "No post has been sent yet.";
+    const scheduler = settings.schedulerRunning ? "RUNNING" : "STOPPED";
+    const whatsapp = settings.whatsappConnected ? "CONNECTED" : "NOT CONNECTED";
+    const error = settings.lastError ? " | LAST ERROR: " + settings.lastError : "";
+    document.getElementById("aiSettingsStatus").textContent = "AutoPost: " + (settings.enabled ? "ENABLED" : "DISABLED") + " | Scheduler: " + scheduler + " | WhatsApp: " + whatsapp + " | Interval: every " + settings.intervalMinutes + " minutes | Previous interval: " + settings.intervalMinutes + " | Post ya mwisho: " + last + error;
     document.getElementById("aiSettingsResult").textContent = "";
     const history = Array.isArray(settings.recentPosts) ? settings.recentPosts : [];
-    document.getElementById("aiPostHistory").innerHTML = history.length ? history.map(post => `<div class="message"><b>${escapeHtml(post.title)}</b><p>${escapeHtml(post.content || "")}</p><span class="small">${escapeHtml(post.status)} | ${escapeHtml(post.sentAt || post.failedAt || "Haijathibitishwa")}${post.language ? " | " + escapeHtml(post.language) : ""}${post.error ? " | KOSA: " + escapeHtml(post.error) : ""}</span></div>`).join("") : "<p class=\"small\">Bado hakuna historia ya AI AutoPost.</p>";
+    document.getElementById("aiPostHistory").innerHTML = history.length ? history.map(post => `<div class="message"><b>${escapeHtml(post.title)}</b><p>${escapeHtml(post.content || "")}</p><span class="small">${escapeHtml(post.status)} | ${escapeHtml(post.sentAt || post.failedAt || "Not confirmed")}${post.language ? " | " + escapeHtml(post.language) : ""}${post.error ? " | KOSA: " + escapeHtml(post.error) : ""}</span></div>`).join("") : "<p class=\"small\">Bado hakuna historia ya AI AutoPost.</p>";
   } catch(error) {
     document.getElementById("aiSettingsResult").textContent = error.message;
   }
@@ -224,7 +270,7 @@ async function saveAiSettings() {
   const enabled = document.getElementById("aiEnabled").checked;
   const intervalMinutes = Number(document.getElementById("aiInterval").value);
   if (!Number.isInteger(intervalMinutes) || intervalMinutes < 15 || intervalMinutes > 10080) {
-    document.getElementById("aiSettingsResult").textContent = "Weka muda kati ya dakika 15 na 10,080.";
+    document.getElementById("aiSettingsResult").textContent = "Enter an interval between 240 and 10,080 minutes.";
     return;
   }
   try {
@@ -232,7 +278,7 @@ async function saveAiSettings() {
       method: "PUT",
       body: JSON.stringify({ enabled, intervalMinutes })
     });
-    document.getElementById("aiSettingsResult").textContent = "Mipangilio imehifadhiwa.";
+    document.getElementById("aiSettingsResult").textContent = "Settings saved.";
     await loadAiSettings();
   } catch(error) {
     document.getElementById("aiSettingsResult").textContent = error.message;
