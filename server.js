@@ -290,6 +290,10 @@ app.post("/api/ai-chat", adminOnly, async (req, res) => {
     if (!BOT_URL || !BOT_API_KEY) {
       return res.status(503).json({ error: 'MAKER BOT haijaunganishwa. Kagua BOT_URL na BOT_API_KEY.' });
     }
+    const channelId = String(req.body?.channelId || '');
+    if (!Object.prototype.hasOwnProperty.call(CHANNELS, channelId)) {
+      return res.status(400).json({ error: 'Channel haijatambulika. Fungua dashboard ya Channel husika kisha ujaribu tena.' });
+    }
     const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-16) : [];
     const safeMessages = messages
       .filter(item => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
@@ -301,7 +305,7 @@ app.post("/api/ai-chat", adminOnly, async (req, res) => {
     const response = await fetch(`${BOT_URL}/api/automation/content-chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': BOT_API_KEY },
-      body: JSON.stringify({ messages: safeMessages }),
+      body: JSON.stringify({ channelId, messages: safeMessages }),
       signal: AbortSignal.timeout(45000)
     });
     const result = await response.json().catch(() => ({}));
