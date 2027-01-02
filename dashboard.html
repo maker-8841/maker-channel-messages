@@ -174,7 +174,7 @@ async function login() {
     document.getElementById("login").style.display = "none";
     document.getElementById("panel").style.display = "grid";
     showView("overview");
-    document.getElementById("loginResult").textContent = "Admin login imefanikiwa.";
+    document.getElementById("loginResult").textContent = "Admin login successful.";
     await loadMessages();
     await loadIntegrationStatus();
     await loadAiSettings();
@@ -210,7 +210,7 @@ async function saveMessage() {
 
 async function loadIntegrationStatus() {
   const output = document.getElementById("integrationStatus");
-  output.textContent = "Inakagua MAKER-BOT...";
+  output.textContent = "Checking MAKER BOT connection...";
   try {
     const state = await api("/api/integration-status");
     const yesNo = value => value === true ? "YES" : value === false ? "NO" : "UNKNOWN";
@@ -221,7 +221,7 @@ async function loadIntegrationStatus() {
       "WhatsApp connected: " + yesNo(state.whatsappConnected)
     ];
     if (state.commandsLoaded !== null && state.commandsLoaded !== undefined) lines.push("Commands: " + state.commandsLoaded);
-    if (state.pluginsFailed !== null && state.pluginsFailed !== undefined) lines.push("Plugins zilizoshindwa: " + state.pluginsFailed);
+    if (state.pluginsFailed !== null && state.pluginsFailed !== undefined) lines.push("Failed plugins: " + state.pluginsFailed);
     if (state.diagnostics) {
       lines.push("SYSTEM HEALTH: " + String(state.diagnostics.level || "unknown").toUpperCase());
       lines.push("AutoPost enabled: " + yesNo(state.diagnostics.autoPostEnabled));
@@ -237,7 +237,7 @@ async function loadIntegrationStatus() {
       } else {
         lines.push("No issues were found during this check.");
       }
-      lines.push("Last checked: " + (state.diagnostics.checkedAt || "HAUJULIKANI"));
+      lines.push("Last checked: " + (state.diagnostics.checkedAt || "UNKNOWN"));
     }
     if (state.release) lines.push("Release: " + state.release);
     if (state.message) lines.push(state.message);
@@ -260,7 +260,7 @@ async function loadAiSettings() {
     document.getElementById("aiSettingsStatus").textContent = "AutoPost: " + (settings.enabled ? "ENABLED" : "DISABLED") + " | Scheduler: " + scheduler + " | WhatsApp: " + whatsapp + " | Interval: every " + settings.intervalMinutes + " minutes | Previous interval: " + settings.intervalMinutes + " | Post ya mwisho: " + last + error;
     document.getElementById("aiSettingsResult").textContent = "";
     const history = Array.isArray(settings.recentPosts) ? settings.recentPosts : [];
-    document.getElementById("aiPostHistory").innerHTML = history.length ? history.map(post => `<div class="message"><b>${escapeHtml(post.title)}</b><p>${escapeHtml(post.content || "")}</p><span class="small">${escapeHtml(post.status)} | ${escapeHtml(post.sentAt || post.failedAt || "Not confirmed")}${post.language ? " | " + escapeHtml(post.language) : ""}${post.error ? " | KOSA: " + escapeHtml(post.error) : ""}</span></div>`).join("") : "<p class=\"small\">Bado hakuna historia ya AI AutoPost.</p>";
+    document.getElementById("aiPostHistory").innerHTML = history.length ? history.map(post => `<div class="message"><b>${escapeHtml(post.title)}</b><p>${escapeHtml(post.content || "")}</p><span class="small">${escapeHtml(post.status)} | ${escapeHtml(post.sentAt || post.failedAt || "Not confirmed")}${post.language ? " | " + escapeHtml(post.language) : ""}${post.error ? " | ERROR: " + escapeHtml(post.error) : ""}</span></div>`).join("") : "<p class=\"small\">No AI AutoPost activity yet.</p>";
   } catch(error) {
     document.getElementById("aiSettingsResult").textContent = error.message;
   }
@@ -269,7 +269,7 @@ async function loadAiSettings() {
 async function saveAiSettings() {
   const enabled = document.getElementById("aiEnabled").checked;
   const intervalMinutes = Number(document.getElementById("aiInterval").value);
-  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 15 || intervalMinutes > 10080) {
+  if (!Number.isInteger(intervalMinutes) || intervalMinutes < 240 || intervalMinutes > 10080) {
     document.getElementById("aiSettingsResult").textContent = "Enter an interval between 240 and 10,080 minutes.";
     return;
   }
@@ -295,7 +295,7 @@ async function loadMessages() {
     document.getElementById("rejectedCount").textContent = count("rejected");
 
     if(!items.length) {
-      container.innerHTML = "<p>Hakuna ujumbe bado.</p>";
+      container.innerHTML = "<p>No messages yet.</p>";
       return;
     }
 
