@@ -66,8 +66,8 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
 #messages button{margin-top:12px}
 .empty-state{padding:24px;text-align:center;border:1px dashed #344b63;border-radius:12px;color:#8fa5bd;font-size:12px}
 @media(max-width:900px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.sidebar{padding:20px 10px}.main-content{padding:22px 18px 50px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.app-header{height:64px;padding:0 15px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.header-status{font-size:9px;padding:7px 9px}.app-layout{display:block;min-height:calc(100vh - 64px)}.sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;height:auto;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #29415a;background:#091523f5;backdrop-filter:blur(14px)}.nav-caption,.sidebar-foot{display:none}.dash-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.dash-nav a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;border-radius:9px;font-size:8px;letter-spacing:0;text-align:center}.dash-nav a .nav-icon{font-size:16px;width:auto}.main-content{padding:22px 13px calc(96px + env(safe-area-inset-bottom))}.page-heading{align-items:flex-start;margin-bottom:16px}.page-heading h1{font-size:21px}.card{padding:16px;border-radius:14px}.summary-grid{gap:8px}.summary-item{padding:13px}.summary-item b{font-size:22px}#messages,#aiPostHistory{grid-template-columns:1fr}}
-@media(max-width:360px){.dash-nav a{font-size:7px}.summary-item span{font-size:8px}.summary-item{padding:11px}}
+@media(max-width:650px){.app-header{height:64px;padding:0 15px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.header-status{font-size:9px;padding:7px 9px}.app-layout{display:block;min-height:calc(100vh - 64px)}.sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;height:auto;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #29415a;background:#091523f5;backdrop-filter:blur(14px)}.nav-caption,.sidebar-foot{display:none}.dash-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.dash-nav a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 1px;border-radius:9px;font-size:7px;letter-spacing:0;text-align:center}.dash-nav a .nav-icon{font-size:16px;width:auto}.main-content{padding:22px 13px calc(96px + env(safe-area-inset-bottom))}.page-heading{align-items:flex-start;margin-bottom:16px}.page-heading h1{font-size:21px}.card{padding:16px;border-radius:14px}.summary-grid{gap:8px}.summary-item{padding:13px}.summary-item b{font-size:22px}#messages,#aiPostHistory{grid-template-columns:1fr}}
+@media(max-width:360px){.dash-nav a{font-size:6px}.dash-nav a .nav-icon{font-size:14px}.summary-item span{font-size:8px}.summary-item{padding:11px}}
 </style>
 </head>
 <body>
@@ -126,6 +126,7 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
           <div class="ai-chat-compose"><textarea id="aiChatInput" rows="2" placeholder="Andika ujumbe wako kwa AI hapa..."></textarea><button id="aiChatSend" onclick="sendAiChat()">TUMA</button></div>
           <div id="aiChatStatus" class="small">AI itakusaidia kupanga mada na kuandika rasimu. Uamuzi wa mwisho ni wako.</div>
         </div>
+        <button onclick="useAiDraft()">WEKA RASIMU KWENYE COMPOSE</button>
         <button onclick="clearAiChat()" class="danger">FUTA MAZUNGUMZO</button>
       </section>
     </section>
@@ -144,6 +145,8 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
       <div class="page-heading"><div><div class="page-kicker">AUTOMATION</div><h1>AI AutoPost</h1><p>Manage automatic Channel posts and review recent activity.</p></div></div>
       <section class="card"><h3>AutoPost Settings</h3><p>AI creates posts in English and Kiswahili and publishes them to your WhatsApp Channel. Messages composed manually still require your approval.</p>
         <label><input id="aiEnabled" type="checkbox">Enable AI AutoPost</label>
+        <label for="aiAutoChannel">Channel ya AI AutoPost</label>
+        <select class="channel-select" id="aiAutoChannel"><option value="maker-tech">MAKER-TECH AND ONLINE SERVICES</option><option value="lipa-supervisor">LIPA SUPERVISOR VODACOM</option></select>
         <label for="aiInterval">Posting interval (minutes; minimum 240)</label>
         <input id="aiInterval" type="number" min="240" max="10080" step="60" value="240">
         <p class="small">Examples: 240 = 4 hours, 360 = 6 hours, 1440 = 1 day.</p>
@@ -184,6 +187,19 @@ function renderAiConversation() {
   const messages = aiConversation.length ? aiConversation : [{role:"assistant",content:"Habari! Mimi ni mshauri wa maudhui wa MAKER-TECH. Tuanzie wapi leo? Unaweza kuniuliza: “Leo tunapost nini?”"}];
   windowEl.innerHTML = messages.map(item => '<div class="ai-bubble ' + item.role + '">' + escapeHtml(item.content) + '</div>').join("");
   windowEl.scrollTop = windowEl.scrollHeight;
+}
+function useAiDraft() {
+  const latest = [...aiConversation].reverse().find(item => item.role === "assistant");
+  if (!latest || !latest.content.trim()) {
+    document.getElementById("aiChatStatus").textContent = "Omba AI iandae rasimu kwanza.";
+    return;
+  }
+  const channelId = document.getElementById("assistantChannel").value;
+  document.getElementById("composeChannel").value = channelId;
+  document.getElementById("title").value = "AI CONTENT DRAFT";
+  document.getElementById("message").value = latest.content;
+  showView("compose");
+  document.getElementById("result").textContent = "Rasimu ya AI imewekwa hapa. Ipitie kisha ihifadhi kwenye foleni ya idhini.";
 }
 function clearAiChat() {
   aiConversation = [];
@@ -238,6 +254,13 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     showView(link.dataset.view);
   }));
+  const chatInput = document.getElementById("aiChatInput");
+  if (chatInput) chatInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendAiChat();
+    }
+  });
 });
 
 async function api(url, options={}) {
@@ -351,6 +374,7 @@ async function loadAiSettings() {
     document.getElementById("aiEnabled").checked = settings.enabled === true;
     document.getElementById("aiStateCount").textContent = settings.enabled === true ? "ON" : "OFF";
     document.getElementById("aiInterval").value = settings.intervalMinutes || 240;
+    document.getElementById("aiAutoChannel").value = settings.channelId || "lipa-supervisor";
     const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "No post has been sent yet.";
     const scheduler = settings.schedulerRunning ? "RUNNING" : "STOPPED";
     const whatsapp = settings.whatsappConnected ? "CONNECTED" : "NOT CONNECTED";
@@ -367,6 +391,7 @@ async function loadAiSettings() {
 async function saveAiSettings() {
   const enabled = document.getElementById("aiEnabled").checked;
   const intervalMinutes = Number(document.getElementById("aiInterval").value);
+  const channelId = document.getElementById("aiAutoChannel").value;
   if (!Number.isInteger(intervalMinutes) || intervalMinutes < 240 || intervalMinutes > 10080) {
     document.getElementById("aiSettingsResult").textContent = "Enter an interval between 240 and 10,080 minutes.";
     return;
@@ -374,7 +399,7 @@ async function saveAiSettings() {
   try {
     const result = await api("/api/ai-autopost-settings", {
       method: "PUT",
-      body: JSON.stringify({ enabled, intervalMinutes })
+      body: JSON.stringify({ enabled, intervalMinutes, channelId })
     });
     document.getElementById("aiSettingsResult").textContent = "Settings saved.";
     await loadAiSettings();
