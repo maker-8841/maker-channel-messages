@@ -111,13 +111,7 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
         <article class="channel-home-card"><div class="page-kicker">CHANNEL 02</div><h2>LIPA SUPERVISOR VODACOM</h2><p>Simamia mauzo, hamasa na mafunzo kwa wasimamizi na mawakala.</p><button onclick="openChannel('lipa-supervisor')">FUNGUA DASHBOARD →</button><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></article>
       </div>
       <div id="channelOverview" style="display:none"><div class="summary-grid"><div class="summary-item"><span>PENDING MESSAGES</span><b id="pendingCount">0</b></div><div class="summary-item"><span>SENT MESSAGES</span><b id="sentCount">0</b></div><div class="summary-item"><span>REJECTED MESSAGES</span><b id="rejectedCount">0</b></div><div class="summary-item"><span>AI AUTOPOST</span><b id="aiStateCount">--</b></div></div><section class="card"><h3 id="activeChannelName">Channel Dashboard</h3><p id="activeChannelDescription">Muhtasari wa shughuli za Channel hii pekee.</p><button onclick="showView('assistant')">AI ASSISTANT</button><button onclick="showView('compose')">TENGENEZA POST</button><button onclick="showView('queue')">ANGALIA FOLENI</button></section></div>
-      <div class="summary-grid">
-        <div class="summary-item"><span>PENDING MESSAGES</span><b id="pendingCount">0</b></div>
-        <div class="summary-item"><span>SENT MESSAGES</span><b id="sentCount">0</b></div>
-        <div class="summary-item"><span>REJECTED MESSAGES</span><b id="rejectedCount">0</b></div>
-        <div class="summary-item"><span>AI AUTOPOST</span><b id="aiStateCount">--</b></div>
-      </div>
-      <section class="card"><h3>Your managed Channels</h3><p>Channels mbili zinazodhibitiwa na dashboard hii. Chagua unayotaka kuandalia ujumbe.</p><div class="channel-grid"><div class="channel-card"><b>MAKER-TECH AND ONLINE SERVICES</b><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></div><div class="channel-card"><b>LIPA SUPERVISOR VODACOM</b><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></div></div><p style="margin-top:14px"><button onclick="showView('assistant')">ZUNGUMZA NA AI</button><button onclick="showView('compose')">TENGENEZA POST</button></p></section>
+
     </section>
     <section class="page-view" id="assistant">
       <div class="page-heading"><div><div class="page-kicker">MAKER-TECH CONTENT PARTNER</div><h1>AI Content Assistant</h1><p>Zungumza na AI kuhusu mada, ratiba na ujumbe wa kuweka kwenye Channel zako.</p></div></div>
@@ -412,7 +406,7 @@ async function loadAiSettings() {
     document.getElementById("aiEnabled").checked = settings.enabled === true;
     document.getElementById("aiStateCount").textContent = settings.enabled === true ? "ON" : "OFF";
     document.getElementById("aiInterval").value = settings.intervalMinutes || 240;
-    document.getElementById("aiAutoChannel").value = settings.channelId || "lipa-supervisor";
+    document.getElementById("aiAutoChannel").value = activeChannelId || settings.channelId || "lipa-supervisor";
     const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "No post has been sent yet.";
     const scheduler = settings.schedulerRunning ? "RUNNING" : "STOPPED";
     const whatsapp = settings.whatsappConnected ? "CONNECTED" : "NOT CONNECTED";
@@ -429,7 +423,7 @@ async function loadAiSettings() {
 async function saveAiSettings() {
   const enabled = document.getElementById("aiEnabled").checked;
   const intervalMinutes = Number(document.getElementById("aiInterval").value);
-  const channelId = document.getElementById("aiAutoChannel").value;
+  const channelId = activeChannelId || document.getElementById("aiAutoChannel").value;
   if (!Number.isInteger(intervalMinutes) || intervalMinutes < 240 || intervalMinutes > 10080) {
     document.getElementById("aiSettingsResult").textContent = "Enter an interval between 240 and 10,080 minutes.";
     return;
