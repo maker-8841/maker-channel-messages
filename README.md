@@ -62,3 +62,19 @@ BUILD SMART. STAY CONNECTED.
 <a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s">
 <img src="https://img.shields.io/badge/JOIN%20THE%20MAKER%20COMMUNITY-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"/>
 </a></div>
+
+---
+
+## Server configuration
+
+The production dashboard stores messages, approval states, settings, and delivery history in the private `maker_private.channel_message_store` table in the shared MAKER-HOSTING Supabase project. The repository `messages.json` file is used only once to seed the database when the table has no row.
+
+Required Heroku Config Vars for this app:
+
+- `DATABASE_URL`: Supabase PostgreSQL **Session Pooler** connection URI for project `nawwqrrljaxxrnxfamke`. Keep the URI private; do not commit it.
+- `ADMIN_KEY`: dashboard admin key.
+- `BOT_URL`: base URL of the deployed MAKER-BOT app.
+- `BOT_API_KEY`: must exactly match `CHANNEL_API_KEY` in MAKER-BOT.
+- `WEBHOOK_SECRET`: GitHub webhook secret, if GitHub webhook drafts are enabled.
+
+If `DATABASE_URL` is missing, data API requests return a clear server error rather than silently saving live records to Heroku's temporary filesystem.
