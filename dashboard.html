@@ -359,7 +359,7 @@ async function api(url, options={}) {
   const data = await response.json();
 
   if(!response.ok) {
-    throw new Error(data.error || "Hitilafu imetokea");
+    throw new Error(data.error || data.message || (data.status ? "Hali ya ujumbe: " + data.status : "") || "Hitilafu imetokea");
   }
 
   return data;
