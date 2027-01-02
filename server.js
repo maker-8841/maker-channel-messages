@@ -13,6 +13,11 @@ const ADMIN_KEY = process.env.ADMIN_KEY || "";
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
 const BOT_URL = (process.env.BOT_URL || "").replace(/\/+$/, "");
 const BOT_API_KEY = process.env.BOT_API_KEY || "";
+const CHANNELS = Object.freeze({
+  'maker-tech': { id: 'maker-tech', name: 'MAKER-TECH AND ONLINE SERVICES', link: 'https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28' },
+  'lipa-supervisor': { id: 'lipa-supervisor', name: 'LIPA SUPERVISOR VODACOM', link: 'https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s' }
+});
+const DEFAULT_CHANNEL_ID = 'lipa-supervisor';
 const DATA_FILE = path.join(process.cwd(), "messages.json");
 
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -274,6 +279,40 @@ app.post("/api/login", (req, res) => {
   res.json({ success: true });
 });
 
+// Managed WhatsApp Channels shown in the dashboard.
+app.get("/api/channels", adminOnly, (req, res) => {
+  res.json(Object.values(CHANNELS));
+});
+
+// Securely proxy the conversation through the existing MAKER BOT Groq integration.
+app.post("/api/ai-chat", adminOnly, async (req, res) => {
+  try {
+    if (!BOT_URL || !BOT_API_KEY) {
+      return res.status(503).json({ error: 'MAKER BOT haijaunganishwa. Kagua BOT_URL na BOT_API_KEY.' });
+    }
+    const messages = Array.isArray(req.body?.messages) ? req.body.messages.slice(-16) : [];
+    const safeMessages = messages
+      .filter(item => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string')
+      .map(item => ({ role: item.role, content: item.content.trim().slice(0, 4000) }))
+      .filter(item => item.content);
+    if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== 'user') {
+      return res.status(400).json({ error: 'Andika ujumbe kwanza.' });
+    }
+    const response = await fetch(`${BOT_URL}/api/automation/content-chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': BOT_API_KEY },
+      body: JSON.stringify({ messages: safeMessages }),
+      signal: AbortSignal.timeout(45000)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) return res.status(response.status).json({ error: result.error || 'AI haijaweza kujibu.' });
+    return res.json({ reply: result.reply });
+  } catch (error) {
+    console.error('[AI CHAT PROXY]', error.message);
+    return res.status(502).json({ error: 'Imeshindikana kuwasiliana na AI ya MAKER BOT.' });
+  }
+});
+
 // GET MESSAGES
 app.get("/api/messages", adminOnly, async (req, res) => {
   try {
@@ -303,11 +342,16 @@ app.post("/api/messages", adminOnly, async (req, res) => {
       });
     }
 
+    const channelId = String(req.body?.channelId || DEFAULT_CHANNEL_ID);
+    if (!Object.prototype.hasOwnProperty.call(CHANNELS, channelId)) {
+      return res.status(400).json({ error: 'Chagua Channel iliyopo kwenye orodha.' });
+    }
+
     const data = await readData();
 
     if (
       data.settings.duplicate_protection &&
-      data.messages.some(item => item.text === text)
+      data.messages.some(item => item.text === text && (item.channelId || DEFAULT_CHANNEL_ID) === channelId)
     ) {
       return res.status(409).json({
         error: "Ujumbe huu tayari upo."
@@ -318,6 +362,8 @@ app.post("/api/messages", adminOnly, async (req, res) => {
       id: crypto.randomUUID(),
       title,
       text,
+      channelId,
+      channelName: CHANNELS[channelId].name,
       mode: "manual",
       status: "pending",
       createdAt: new Date().toISOString()
@@ -406,7 +452,8 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
           body: JSON.stringify({
             messageId: message.id,
             title: message.title,
-            text: message.text
+            text: message.text,
+            channelId: message.channelId || DEFAULT_CHANNEL_ID
           }),
           signal: AbortSignal.timeout(60000)
         }
@@ -605,7 +652,8 @@ app.put("/api/ai-autopost-settings", adminOnly, async (req, res) => {
       headers: { "Content-Type": "application/json", "x-api-key": BOT_API_KEY },
       body: JSON.stringify({
         enabled: req.body?.enabled === true,
-        intervalMinutes: Number(req.body?.intervalMinutes)
+        intervalMinutes: Number(req.body?.intervalMinutes),
+        channelId: String(req.body?.channelId || DEFAULT_CHANNEL_ID)
       }),
       signal: AbortSignal.timeout(15000)
     });

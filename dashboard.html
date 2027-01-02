@@ -23,7 +23,20 @@ textarea{min-height:190px;resize:vertical;line-height:1.65}
 button{padding:11px 15px;background:#147fc1;color:white;border:1px solid #2995d7;border-radius:10px;font-weight:800;font-size:10px;letter-spacing:.05em;margin:4px 5px 4px 0;cursor:pointer;transition:filter .15s}
 button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
 #login button{width:100%;margin:5px 0}.danger{background:#57232e;border-color:#873b49;color:#ffb4bc}.approve{background:#11633f;border-color:#21885b;color:#a6f1c8}
-#result,#loginResult,#aiSettingsResult{color:#74caff;white-space:pre-wrap;font-size:12px;margin-top:10px}
+#result,#loginResult,#aiSettingsResult,#aiChatStatus{color:#74caff;white-space:pre-wrap;font-size:12px;margin-top:10px}
+.channel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.channel-card{background:#0b1727;border:1px solid #29445e;border-radius:13px;padding:15px;min-width:0}
+.channel-card b{display:block;font-size:12px;line-height:1.45}.channel-card a{display:inline-block;color:#70c7ff;font-size:10px;margin-top:9px;overflow-wrap:anywhere}
+.channel-select{background:#071321;color:#edf5ff;border:1px solid #304a66;border-radius:10px;padding:12px;width:100%;margin:0 0 12px}
+.ai-chat{display:flex;flex-direction:column;gap:12px}
+.ai-chat-window{height:min(52vh,520px);min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;background:#071321;border:1px solid #2b415a;border-radius:13px}
+.ai-bubble{max-width:92%;padding:12px 13px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.65}
+.ai-bubble.assistant{align-self:flex-start;background:#12283d;border:1px solid #2a4b68;color:#e3effb}
+.ai-bubble.user{align-self:flex-end;background:#104b70;border:1px solid #277eae;color:#fff}
+.ai-chat-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.ai-chat-compose textarea{min-height:76px;max-height:160px;margin:0}
+.ai-chat-compose button{min-height:44px;margin:0}
+@media(max-width:650px){.channel-grid{grid-template-columns:1fr}.ai-chat-window{height:48vh;min-height:260px}.ai-chat-compose{grid-template-columns:1fr}.ai-chat-compose button{width:100%}}
 .app-layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:0 auto;min-height:calc(100vh - 76px)}
 .sidebar{padding:24px 15px;border-right:1px solid #20364c;background:#091523;position:sticky;top:76px;height:calc(100vh - 76px);display:flex;flex-direction:column;gap:7px}
 .nav-caption{font-size:9px;letter-spacing:.16em;font-weight:900;color:#66809b;padding:5px 12px 10px}
@@ -53,15 +66,15 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
 #messages button{margin-top:12px}
 .empty-state{padding:24px;text-align:center;border:1px dashed #344b63;border-radius:12px;color:#8fa5bd;font-size:12px}
 @media(max-width:900px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.sidebar{padding:20px 10px}.main-content{padding:22px 18px 50px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.app-header{height:64px;padding:0 15px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.header-status{font-size:9px;padding:7px 9px}.app-layout{display:block;min-height:calc(100vh - 64px)}.sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;height:auto;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #29415a;background:#091523f5;backdrop-filter:blur(14px)}.nav-caption,.sidebar-foot{display:none}.dash-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.dash-nav a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;border-radius:9px;font-size:8px;letter-spacing:0;text-align:center}.dash-nav a .nav-icon{font-size:16px;width:auto}.main-content{padding:22px 13px calc(96px + env(safe-area-inset-bottom))}.page-heading{align-items:flex-start;margin-bottom:16px}.page-heading h1{font-size:21px}.card{padding:16px;border-radius:14px}.summary-grid{gap:8px}.summary-item{padding:13px}.summary-item b{font-size:22px}#messages,#aiPostHistory{grid-template-columns:1fr}}
-@media(max-width:360px){.dash-nav a{font-size:7px}.summary-item span{font-size:8px}.summary-item{padding:11px}}
+@media(max-width:650px){.app-header{height:64px;padding:0 15px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.header-status{font-size:9px;padding:7px 9px}.app-layout{display:block;min-height:calc(100vh - 64px)}.sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;height:auto;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #29415a;background:#091523f5;backdrop-filter:blur(14px)}.nav-caption,.sidebar-foot{display:none}.dash-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.dash-nav a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 1px;border-radius:9px;font-size:7px;letter-spacing:0;text-align:center}.dash-nav a .nav-icon{font-size:16px;width:auto}.main-content{padding:22px 13px calc(96px + env(safe-area-inset-bottom))}.page-heading{align-items:flex-start;margin-bottom:16px}.page-heading h1{font-size:21px}.card{padding:16px;border-radius:14px}.summary-grid{gap:8px}.summary-item{padding:13px}.summary-item b{font-size:22px}#messages,#aiPostHistory{grid-template-columns:1fr}}
+@media(max-width:360px){.dash-nav a{font-size:6px}.dash-nav a .nav-icon{font-size:14px}.summary-item span{font-size:8px}.summary-item{padding:11px}}
 </style>
 </head>
 <body>
 
 <header class="app-header">
   <div class="brand"><div class="brand-mark">M</div><div><div class="brand-title">MAKER CHANNEL MESSAGES</div><div class="brand-sub">CHANNEL OPERATIONS</div></div></div>
-  <span class="header-status">WHATSAPP CHANNEL</span>
+  <span class="header-status">2 WHATSAPP CHANNELS</span>
 </header>
 
 <section class="login-wrap" id="login">
@@ -82,9 +95,11 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
     <nav class="dash-nav" aria-label="Main navigation">
       <a href="#overview" class="active" data-view="overview"><span class="nav-icon">⌂</span><span>Overview</span></a>
       <a href="#connection" data-view="connection"><span class="nav-icon">◉</span><span>Connection</span></a>
-      <a href="#autopost" data-view="autopost"><span class="nav-icon">✦</span><span>AI AutoPost</span></a>
+      <a href="#assistant" data-view="assistant"><span class="nav-icon">✧</span><span>AI Assistant</span></a>
+      <a href="#channels" data-view="channels"><span class="nav-icon">◉</span><span>Channels</span></a>
+      <a href="#autopost" data-view="autopost"><span class="nav-icon">✦</span><span>AutoPost</span></a>
       <a href="#compose" data-view="compose"><span class="nav-icon">＋</span><span>Compose</span></a>
-      <a href="#queue" data-view="queue"><span class="nav-icon">▤</span><span>Message Queue</span></a>
+      <a href="#queue" data-view="queue"><span class="nav-icon">▤</span><span>Queue</span></a>
     </nav>
     <div class="sidebar-foot">MAKER-TECH<br>WhatsApp Channel Management</div>
   </aside>
@@ -97,7 +112,30 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
         <div class="summary-item"><span>REJECTED MESSAGES</span><b id="rejectedCount">0</b></div>
         <div class="summary-item"><span>AI AUTOPOST</span><b id="aiStateCount">--</b></div>
       </div>
-      <section class="card"><h3>Channel at a glance</h3><p>Use the navigation to check the bot connection, configure automatic posts, compose a message or review the approval queue.</p><button onclick="showView('connection')">CHECK CONNECTION</button><button onclick="showView('compose')">CREATE MESSAGE</button></section>
+      <section class="card"><h3>Your managed Channels</h3><p>Channels mbili zinazodhibitiwa na dashboard hii. Chagua unayotaka kuandalia ujumbe.</p><div class="channel-grid"><div class="channel-card"><b>MAKER-TECH AND ONLINE SERVICES</b><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></div><div class="channel-card"><b>LIPA SUPERVISOR VODACOM</b><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></div></div><p style="margin-top:14px"><button onclick="showView('assistant')">ZUNGUMZA NA AI</button><button onclick="showView('compose')">TENGENEZA POST</button></p></section>
+    </section>
+    <section class="page-view" id="assistant">
+      <div class="page-heading"><div><div class="page-kicker">MAKER-TECH CONTENT PARTNER</div><h1>AI Content Assistant</h1><p>Zungumza na AI kuhusu mada, ratiba na ujumbe wa kuweka kwenye Channel zako.</p></div></div>
+      <section class="card">
+        <h3>Mshauri wako wa maudhui</h3>
+        <p>Uliza “Leo tunapost nini?”, jadili wazo, omba marekebisho, au iambie AI ikuandikie rasimu. AI haitatuma post bila idhini yako.</p>
+        <label for="assistantChannel">Channel mnayozungumzia</label>
+        <select class="channel-select" id="assistantChannel"><option value="maker-tech">MAKER-TECH AND ONLINE SERVICES</option><option value="lipa-supervisor">LIPA SUPERVISOR VODACOM</option></select>
+        <div class="ai-chat">
+          <div id="aiChatWindow" class="ai-chat-window" aria-live="polite"><div class="ai-bubble assistant">Habari! Mimi ni mshauri wa maudhui wa MAKER-TECH. Tuanzie wapi leo? Unaweza kuniuliza: “Leo tunapost nini?”</div></div>
+          <div class="ai-chat-compose"><textarea id="aiChatInput" rows="2" placeholder="Andika ujumbe wako kwa AI hapa..."></textarea><button id="aiChatSend" onclick="sendAiChat()">TUMA</button></div>
+          <div id="aiChatStatus" class="small">AI itakusaidia kupanga mada na kuandika rasimu. Uamuzi wa mwisho ni wako.</div>
+        </div>
+        <button onclick="useAiDraft()">WEKA RASIMU KWENYE COMPOSE</button>
+        <button onclick="clearAiChat()" class="danger">FUTA MAZUNGUMZO</button>
+      </section>
+    </section>
+    <section class="page-view" id="channels">
+      <div class="page-heading"><div><div class="page-kicker">CHANNEL MANAGEMENT</div><h1>WhatsApp Channels</h1><p>Channels mbili zilizounganishwa kwenye dashboard hii.</p></div></div>
+      <div class="channel-grid">
+        <div class="channel-card"><b>MAKER-TECH AND ONLINE SERVICES</b><p class="small">Taarifa za teknolojia na huduma za kidijitali.</p><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
+        <div class="channel-card"><b>LIPA SUPERVISOR VODACOM</b><p class="small">Mauzo, huduma kwa wateja na hamasa kwa mawakala.</p><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
+      </div>
     </section>
     <section class="page-view" id="connection">
       <div class="page-heading"><div><div class="page-kicker">SYSTEM STATUS</div><h1>Connection</h1><p>Check the link between this dashboard and MAKER BOT.</p></div></div>
@@ -107,6 +145,8 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
       <div class="page-heading"><div><div class="page-kicker">AUTOMATION</div><h1>AI AutoPost</h1><p>Manage automatic Channel posts and review recent activity.</p></div></div>
       <section class="card"><h3>AutoPost Settings</h3><p>AI creates posts in English and Kiswahili and publishes them to your WhatsApp Channel. Messages composed manually still require your approval.</p>
         <label><input id="aiEnabled" type="checkbox">Enable AI AutoPost</label>
+        <label for="aiAutoChannel">Channel ya AI AutoPost</label>
+        <select class="channel-select" id="aiAutoChannel"><option value="maker-tech">MAKER-TECH AND ONLINE SERVICES</option><option value="lipa-supervisor">LIPA SUPERVISOR VODACOM</option></select>
         <label for="aiInterval">Posting interval (minutes; minimum 240)</label>
         <input id="aiInterval" type="number" min="240" max="10080" step="60" value="240">
         <p class="small">Examples: 240 = 4 hours, 360 = 6 hours, 1440 = 1 day.</p>
@@ -117,7 +157,7 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
     </section>
     <section class="page-view" id="compose">
       <div class="page-heading"><div><div class="page-kicker">MESSAGE EDITOR</div><h1>Compose Message</h1><p>Write a Channel message and submit it for approval.</p></div></div>
-      <section class="card"><h3>New Channel Message</h3><label for="title">Message title</label><input id="title" placeholder="Enter a message title"><label for="message">Message content</label><textarea id="message" placeholder="Write your Channel message..."></textarea><p class="small">Your message will remain pending until you approve it.</p><button onclick="saveMessage()">SAVE MESSAGE</button><div id="result"></div></section>
+      <section class="card"><h3>New Channel Message</h3><label for="composeChannel">Chagua Channel</label><select class="channel-select" id="composeChannel"><option value="maker-tech">MAKER-TECH AND ONLINE SERVICES</option><option value="lipa-supervisor">LIPA SUPERVISOR VODACOM</option></select><label for="title">Message title</label><input id="title" placeholder="Enter a message title"><label for="message">Message content</label><textarea id="message" placeholder="Write your Channel message..."></textarea><p class="small">Your message will remain pending until you approve it.</p><button onclick="saveMessage()">SAVE MESSAGE</button><div id="result"></div></section>
     </section>
     <section class="page-view" id="queue">
       <div class="page-heading"><div><div class="page-kicker">MESSAGE MANAGEMENT</div><h1>Message Queue</h1><p>Review, approve, reject or delete saved messages.</p></div></div>
@@ -128,9 +168,81 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
 
 <script>
 let key = "";
+let aiConversation = [];
+const AI_CHAT_STORAGE_KEY = "maker-channel-messages-ai-chat-v1";
+
+function loadAiConversation() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(AI_CHAT_STORAGE_KEY) || "[]");
+    aiConversation = Array.isArray(saved) ? saved.filter(item => item && ["user","assistant"].includes(item.role) && typeof item.content === "string").slice(-24) : [];
+  } catch { aiConversation = []; }
+  renderAiConversation();
+}
+function saveAiConversation() {
+  try { localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(aiConversation.slice(-24))); } catch {}
+}
+function renderAiConversation() {
+  const windowEl = document.getElementById("aiChatWindow");
+  if (!windowEl) return;
+  const messages = aiConversation.length ? aiConversation : [{role:"assistant",content:"Habari! Mimi ni mshauri wa maudhui wa MAKER-TECH. Tuanzie wapi leo? Unaweza kuniuliza: “Leo tunapost nini?”"}];
+  windowEl.innerHTML = messages.map(item => '<div class="ai-bubble ' + item.role + '">' + escapeHtml(item.content) + '</div>').join("");
+  windowEl.scrollTop = windowEl.scrollHeight;
+}
+function useAiDraft() {
+  const latest = [...aiConversation].reverse().find(item => item.role === "assistant");
+  if (!latest || !latest.content.trim()) {
+    document.getElementById("aiChatStatus").textContent = "Omba AI iandae rasimu kwanza.";
+    return;
+  }
+  const channelId = document.getElementById("assistantChannel").value;
+  document.getElementById("composeChannel").value = channelId;
+  document.getElementById("title").value = "AI CONTENT DRAFT";
+  document.getElementById("message").value = latest.content;
+  showView("compose");
+  document.getElementById("result").textContent = "Rasimu ya AI imewekwa hapa. Ipitie kisha ihifadhi kwenye foleni ya idhini.";
+}
+function clearAiChat() {
+  aiConversation = [];
+  saveAiConversation();
+  renderAiConversation();
+  document.getElementById("aiChatStatus").textContent = "Mazungumzo yamefutwa kwenye kifaa hiki.";
+}
+async function sendAiChat() {
+  const input = document.getElementById("aiChatInput");
+  const button = document.getElementById("aiChatSend");
+  const text = input.value.trim();
+  if (!text || button.disabled) return;
+  aiConversation.push({role:"user",content:text});
+  aiConversation = aiConversation.slice(-24);
+  input.value = "";
+  renderAiConversation();
+  button.disabled = true;
+  button.textContent = "INAFIKIRIA...";
+  document.getElementById("aiChatStatus").textContent = "AI inajibu...";
+  try {
+    const channelName = document.getElementById("assistantChannel").selectedOptions[0]?.textContent || "";
+    const messages = aiConversation.slice(-16).map(item => ({...item}));
+    if (messages.length && messages[messages.length - 1].role === "user") {
+      messages[messages.length - 1].content = "Channel inayozungumziwa: " + channelName + "\n\n" + messages[messages.length - 1].content;
+    }
+    const result = await api("/api/ai-chat", {method:"POST",body:JSON.stringify({messages})});
+    aiConversation.push({role:"assistant",content:result.reply || "Sijapata jibu. Jaribu tena."});
+    aiConversation = aiConversation.slice(-24);
+    saveAiConversation();
+    renderAiConversation();
+    document.getElementById("aiChatStatus").textContent = "Unaweza kuendelea kujadiliana au kuomba rasimu ya post.";
+  } catch(error) {
+    aiConversation.push({role:"assistant",content:"Samahani, AI haijaweza kujibu sasa: " + error.message});
+    renderAiConversation();
+    document.getElementById("aiChatStatus").textContent = "Angalia muunganisho wa MAKER BOT kisha ujaribu tena.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "TUMA";
+  }
+}
 
 function showView(viewId) {
-  const valid = ["overview","connection","autopost","compose","queue"];
+  const valid = ["overview","assistant","channels","connection","autopost","compose","queue"];
   if (!valid.includes(viewId)) viewId = "overview";
   document.querySelectorAll(".page-view").forEach(view => view.classList.toggle("active", view.id === viewId));
   document.querySelectorAll(".dash-nav a").forEach(link => link.classList.toggle("active", link.dataset.view === viewId));
@@ -142,6 +254,13 @@ document.addEventListener("DOMContentLoaded", () => {
     event.preventDefault();
     showView(link.dataset.view);
   }));
+  const chatInput = document.getElementById("aiChatInput");
+  if (chatInput) chatInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendAiChat();
+    }
+  });
 });
 
 async function api(url, options={}) {
@@ -175,6 +294,7 @@ async function login() {
     document.getElementById("panel").style.display = "grid";
     showView("overview");
     document.getElementById("loginResult").textContent = "Admin login successful.";
+    loadAiConversation();
     await loadMessages();
     await loadIntegrationStatus();
     await loadAiSettings();
@@ -187,6 +307,7 @@ async function login() {
 async function saveMessage() {
   const title = document.getElementById("title").value.trim();
   const text = document.getElementById("message").value.trim();
+  const channelId = document.getElementById("composeChannel").value;
 
   if(!text) {
     alert("Write a message first.");
@@ -196,7 +317,7 @@ async function saveMessage() {
   try {
     await api("/api/messages", {
       method: "POST",
-      body: JSON.stringify({title, text, mode: "manual"})
+      body: JSON.stringify({title, text, mode: "manual", channelId})
     });
 
     document.getElementById("result").textContent = "Message saved and added to the approval queue.";
@@ -253,6 +374,7 @@ async function loadAiSettings() {
     document.getElementById("aiEnabled").checked = settings.enabled === true;
     document.getElementById("aiStateCount").textContent = settings.enabled === true ? "ON" : "OFF";
     document.getElementById("aiInterval").value = settings.intervalMinutes || 240;
+    document.getElementById("aiAutoChannel").value = settings.channelId || "lipa-supervisor";
     const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "No post has been sent yet.";
     const scheduler = settings.schedulerRunning ? "RUNNING" : "STOPPED";
     const whatsapp = settings.whatsappConnected ? "CONNECTED" : "NOT CONNECTED";
@@ -269,6 +391,7 @@ async function loadAiSettings() {
 async function saveAiSettings() {
   const enabled = document.getElementById("aiEnabled").checked;
   const intervalMinutes = Number(document.getElementById("aiInterval").value);
+  const channelId = document.getElementById("aiAutoChannel").value;
   if (!Number.isInteger(intervalMinutes) || intervalMinutes < 240 || intervalMinutes > 10080) {
     document.getElementById("aiSettingsResult").textContent = "Enter an interval between 240 and 10,080 minutes.";
     return;
@@ -276,7 +399,7 @@ async function saveAiSettings() {
   try {
     const result = await api("/api/ai-autopost-settings", {
       method: "PUT",
-      body: JSON.stringify({ enabled, intervalMinutes })
+      body: JSON.stringify({ enabled, intervalMinutes, channelId })
     });
     document.getElementById("aiSettingsResult").textContent = "Settings saved.";
     await loadAiSettings();
@@ -304,8 +427,7 @@ async function loadMessages() {
         <b>${escapeHtml(item.title || "MAKER CHANNEL MESSAGE")}</b>
         <p>${escapeHtml(item.text || "")}</p>
         <span class="small">
-          ${escapeHtml(item.mode || "manual")} |
-          ${escapeHtml(item.status || "pending")}
+          ${escapeHtml(item.channelName || (item.channelId === "maker-tech" ? "MAKER-TECH AND ONLINE SERVICES" : "LIPA SUPERVISOR VODACOM"))} | ${escapeHtml(item.mode || "manual")} | ${escapeHtml(item.status || "pending")}
         </span>
         <br>
         <button class="approve" onclick="approveMessage('${item.id}')">APPROVE</button>
