@@ -425,11 +425,32 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
       });
     }
 
+    if (message.status === "sending") {
+      const startedAt = Date.parse(message.approvedAt || "");
+      const ageMs = Number.isFinite(startedAt) ? Date.now() - startedAt : 0;
+      if (ageMs > 120000) {
+        message.status = "unknown";
+        message.deliveryNote = "Muda wa kutuma umepita bila uthibitisho. Kagua Channel kabla ya kujaribu tena ili kuepuka ujumbe kujirudia.";
+        data.history.unshift({ messageId: message.id, action: "unknown", date: new Date().toISOString() });
+        await saveData(data);
+        return res.status(409).json({
+          success: false,
+          status: "unknown",
+          error: message.deliveryNote
+        });
+      }
+      return res.status(409).json({
+        success: false,
+        status: "sending",
+        error: "Ujumbe bado unachakatwa. Subiri kidogo kabla ya kuangalia tena."
+      });
+    }
+
     if (message.status !== "pending") {
       return res.status(409).json({
         success: false,
         status: message.status,
-        error: "Ujumbe huu tayari umechakatwa."
+        error: message.deliveryNote || "Ujumbe huu tayari umechakatwa. Kagua hali yake kabla ya kutuma tena."
       });
     }
 
@@ -505,7 +526,8 @@ app.post("/api/messages/:id/approve", adminOnly, async (req, res) => {
         status: message.status,
         message: message.status === "sent"
           ? "Ujumbe umetumwa WhatsApp Channel."
-          : "Hali ya kutuma: " + message.status
+          : (result.error || "Hali ya kutuma: " + message.status),
+        error: message.status === "sent" ? undefined : (result.error || "Hali ya kutuma: " + message.status)
       });
 
     } catch (error) {
