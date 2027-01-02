@@ -6,19 +6,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAKER CHANNEL MESSAGES</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#070b13;color:#fff;font-family:Arial;padding:18px}
-header,.card{background:#101827;padding:20px;border-radius:14px;margin-bottom:16px;border:1px solid #25354a}
-h1{color:#35aaff;font-size:23px}
-p{color:#aab8ca;white-space:pre-wrap}
-input,textarea,select{width:100%;padding:13px;background:#080f1b;color:white;border:1px solid #34516e;border-radius:9px;margin:8px 0 15px}
-textarea{height:130px}
-button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8px;font-weight:bold;margin:4px;cursor:pointer}
-.danger{background:#a52b35}
-.approve{background:#087b4c}
-.small{font-size:12px;color:#8296ad}
-#result,#loginResult{color:#50c5ff;white-space:pre-wrap}
-.message{background:#0b1422;border:1px solid #293b52;padding:15px;border-radius:10px;margin-top:12px}
+:root{color-scheme:dark;--bg:#07111f;--line:#263b54;--muted:#91a5bd;--text:#edf5ff;--blue:#39a8ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% -10%,#12365a 0,transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;padding:22px}
+header,.card{background:linear-gradient(145deg,#112134,#0c1827);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 38px #0003}
+header{max-width:1120px;margin:0 auto 18px;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header h1{margin:0;color:#72c5ff;font-size:clamp(20px,3vw,28px)}header p{margin:7px 0 0;color:var(--muted);font-size:13px}
+header .small{border:1px solid #285477;color:#8fd0ff;padding:8px 11px;border-radius:30px;font-size:11px;font-weight:800}
+#panel{max-width:1120px;margin:auto}.card{padding:20px;margin:0 0 15px;scroll-margin-top:16px}
+h3{margin:0 0 14px;font-size:16px}h4{margin:18px 0 10px;font-size:13px;color:#c4d8ee}
+p{color:#aebed1;line-height:1.65;white-space:pre-wrap;font-size:13px}.small{font-size:11px;color:var(--muted)}
+label{display:block;color:#c5d5e7;font-size:12px;margin:12px 0 6px}
+input,textarea,select{width:100%;padding:13px 14px;background:#071321;color:#f3f8ff;border:1px solid #304a66;border-radius:10px;margin:7px 0 12px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #39a8ff22}
+textarea{min-height:160px;resize:vertical;line-height:1.6}
+button{padding:11px 15px;background:#147fc1;color:white;border:1px solid #2995d7;border-radius:10px;font-weight:800;font-size:11px;letter-spacing:.04em;margin:4px 5px 4px 0;cursor:pointer}
+button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
+.danger{background:#57232e;border-color:#873b49;color:#ffb4bc}.approve{background:#11633f;border-color:#21885b;color:#a6f1c8}
+#result,#loginResult,#aiSettingsResult{color:#74caff;white-space:pre-wrap;font-size:12px;margin-top:10px}
+#login{max-width:480px;margin:40px auto}#login button{width:100%;margin:8px 0}
+.dash-nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px;margin-bottom:15px;background:#091625e8;border:1px solid var(--line);border-radius:14px;position:sticky;top:8px;z-index:5}
+.dash-nav a{color:#bdd2e8;text-decoration:none;padding:10px 13px;border-radius:9px;font-size:11px;font-weight:800}.dash-nav a:hover{background:#18324d;color:#fff}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:15px}
+.summary-item{background:#0b1727;border:1px solid var(--line);border-radius:13px;padding:14px}.summary-item span{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.07em}.summary-item b{display:block;font-size:23px;margin-top:7px}
+#integrationStatus,#aiSettingsStatus{background:#091726;border:1px solid var(--line);border-radius:11px;padding:13px;white-space:pre-wrap;line-height:1.7;margin-top:12px;font-size:12px;color:#bfd4e9}
+.message{background:linear-gradient(140deg,#0c1b2d,#0a1523);border:1px solid #2b415a;padding:16px;border-radius:13px;margin-top:11px;overflow-wrap:anywhere}
+.message b{font-size:13px;color:#eaf4ff}.message p{margin:9px 0;max-height:220px;overflow:auto}.message .small{display:block;padding-top:8px;border-top:1px solid #24384e}
+#aiPostHistory,#messages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#aiPostHistory .message,#messages .message{margin:0}
+#aiPostHistory .message p{max-height:150px}#messages .message p{max-height:180px;overflow:auto}#messages button{margin-top:12px}
+#aiEnabled{width:auto;margin-right:8px;accent-color:#20c77a}
+@media(max-width:760px){body{padding:12px}header{padding:17px;align-items:flex-start;flex-direction:column;border-radius:14px}.card{padding:15px;border-radius:14px}.dash-nav{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.dash-nav a{text-align:center;padding:10px 4px;font-size:10px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#messages,#aiPostHistory{grid-template-columns:1fr}}
+@media(max-width:380px){.summary-item{padding:11px}.summary-item b{font-size:20px}.dash-nav a{font-size:9px}}
 </style>
 </head>
 <body>
@@ -37,15 +55,17 @@ button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8
 </section>
 
 <div id="panel" style="display:none">
+<nav class="dash-nav" aria-label="Dashboard navigation"><a href="#overview">MUHTASARI</a><a href="#connection">CONNECTION</a><a href="#autopost">AUTOPOST</a><a href="#compose">ANDIKA POST</a><a href="#queue">UJUMBE</a></nav>
+<section class="summary-grid" id="overview"><div class="summary-item"><span>UJUMBE PENDING</span><b id="pendingCount">0</b></div><div class="summary-item"><span>UJUMBE SENT</span><b id="sentCount">0</b></div><div class="summary-item"><span>UJUMBE REJECTED</span><b id="rejectedCount">0</b></div><div class="summary-item"><span>AI AUTOPOST</span><b id="aiStateCount">--</b></div></section>
 
-<section class="card">
+<section class="card" id="connection">
 <h3>HALI YA MAKER-BOT</h3>
 <p>Angalia kama dashboard inaweza kuwasiliana na MAKER-BOT na kama WhatsApp imeunganishwa. Hakuna API key inayoonyeshwa hapa.</p>
 <button onclick="loadIntegrationStatus()">KAGUA CONNECTION</button>
 <div id="integrationStatus" class="small">Bado haijakaguliwa.</div>
 </section>
 
-<section class="card">
+<section class="card" id="autopost">
 <h3>AI AUTOPOST SETTINGS</h3>
 <p>AI itatengeneza post za Kiswahili na Kiingereza na kuzituma zenyewe kwenye WhatsApp Channel. Ujumbe unaoandikwa hapa chini unasubiri idhini yako.</p>
 <label><input id="aiEnabled" type="checkbox" style="width:auto;margin-right:8px">Washa AI AutoPost</label>
@@ -60,7 +80,7 @@ button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8
 <div id="aiPostHistory"></div>
 </section>
 
-<section class="card">
+<section class="card" id="compose">
 <h3>Andika Ujumbe Mpya</h3>
 <input id="title" placeholder="Kichwa cha ujumbe">
 <textarea id="message" placeholder="Andika ujumbe..."></textarea>
@@ -69,7 +89,7 @@ button{padding:11px 15px;background:#087bc1;color:white;border:0;border-radius:8
 <div id="result"></div>
 </section>
 
-<section class="card">
+<section class="card" id="queue">
 <h3>Ujumbe Uliohifadhiwa</h3>
 <button onclick="loadMessages()">REFRESH</button>
 <div id="messages"></div>
@@ -185,6 +205,7 @@ async function loadAiSettings() {
   try {
     const settings = await api("/api/ai-autopost-settings");
     document.getElementById("aiEnabled").checked = settings.enabled === true;
+    document.getElementById("aiStateCount").textContent = settings.enabled === true ? "ON" : "OFF";
     document.getElementById("aiInterval").value = settings.intervalMinutes || 240;
     const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "Bado hakuna post iliyotumwa.";
     const scheduler = settings.schedulerRunning ? "INAENDELEA" : "HAIENDI";
@@ -222,6 +243,10 @@ async function loadMessages() {
   try {
     const items = await api("/api/messages");
     const container = document.getElementById("messages");
+    const count = status => items.filter(item => String(item.status || "pending").toLowerCase() === status).length;
+    document.getElementById("pendingCount").textContent = count("pending");
+    document.getElementById("sentCount").textContent = count("sent");
+    document.getElementById("rejectedCount").textContent = count("rejected");
 
     if(!items.length) {
       container.innerHTML = "<p>Hakuna ujumbe bado.</p>";
