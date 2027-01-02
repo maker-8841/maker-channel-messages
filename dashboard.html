@@ -66,7 +66,7 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
 #messages button{margin-top:12px}
 .empty-state{padding:24px;text-align:center;border:1px dashed #344b63;border-radius:12px;color:#8fa5bd;font-size:12px}
 @media(max-width:900px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.sidebar{padding:20px 10px}.main-content{padding:22px 18px 50px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.app-header{height:64px;padding:0 15px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.header-status{font-size:9px;padding:7px 9px}.app-layout{display:block;min-height:calc(100vh - 64px)}.sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;height:auto;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #29415a;background:#091523f5;backdrop-filter:blur(14px)}.nav-caption,.sidebar-foot{display:none}.dash-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.dash-nav a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 1px;border-radius:9px;font-size:7px;letter-spacing:0;text-align:center}.dash-nav a .nav-icon{font-size:16px;width:auto}.main-content{padding:22px 13px calc(96px + env(safe-area-inset-bottom))}.page-heading{align-items:flex-start;margin-bottom:16px}.page-heading h1{font-size:21px}.card{padding:16px;border-radius:14px}.summary-grid{gap:8px}.summary-item{padding:13px}.summary-item b{font-size:22px}#messages,#aiPostHistory{grid-template-columns:1fr}}
+.channel-back{font-size:9px;padding:8px 10px}.channel-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.channel-home-card{background:linear-gradient(145deg,#122a40,#0b1a2a);border:1px solid #31516d;border-radius:18px;padding:22px;min-width:0}.channel-home-card h2{font-size:19px;margin:0 0 8px}.channel-home-card p{font-size:12px;line-height:1.65;color:#9fb3c8;min-height:40px}.channel-home-card button{width:100%;margin:10px 0 0;padding:14px}.channel-home-card a{display:inline-block;color:#70c7ff;font-size:11px;margin-top:12px}.channel-home .sidebar{display:none}.channel-home .main-content{grid-column:1/-1;max-width:1000px;margin:0 auto;width:100%}.channel-home .page-heading h1{font-size:28px}.channel-context{display:none}.channel-back{white-space:nowrap}@media(max-width:650px){.channel-home-grid{grid-template-columns:1fr}.channel-home-card{padding:18px}.channel-home .main-content{padding-top:28px}.app-header{height:64px;padding:0 15px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.header-status{font-size:9px;padding:7px 9px}.app-layout{display:block;min-height:calc(100vh - 64px)}.sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;height:auto;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #29415a;background:#091523f5;backdrop-filter:blur(14px)}.nav-caption,.sidebar-foot{display:none}.dash-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.dash-nav a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 1px;border-radius:9px;font-size:7px;letter-spacing:0;text-align:center}.dash-nav a .nav-icon{font-size:16px;width:auto}.main-content{padding:22px 13px calc(96px + env(safe-area-inset-bottom))}.page-heading{align-items:flex-start;margin-bottom:16px}.page-heading h1{font-size:21px}.card{padding:16px;border-radius:14px}.summary-grid{gap:8px}.summary-item{padding:13px}.summary-item b{font-size:22px}#messages,#aiPostHistory{grid-template-columns:1fr}}
 @media(max-width:360px){.dash-nav a{font-size:6px}.dash-nav a .nav-icon{font-size:14px}.summary-item span{font-size:8px}.summary-item{padding:11px}}
 </style>
 </head>
@@ -74,7 +74,7 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
 
 <header class="app-header">
   <div class="brand"><div class="brand-mark">M</div><div><div class="brand-title">MAKER CHANNEL MESSAGES</div><div class="brand-sub">CHANNEL OPERATIONS</div></div></div>
-  <span class="header-status">2 WHATSAPP CHANNELS</span>
+  <div style="display:flex;align-items:center;gap:10px"><button id="channelBack" class="channel-back" onclick="returnToChannels()" style="display:none;margin:0">← CHANNELS</button><span class="header-status">2 WHATSAPP CHANNELS</span></div>
 </header>
 
 <section class="login-wrap" id="login">
@@ -89,7 +89,7 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
   </div>
 </section>
 
-<div id="panel" class="app-layout" style="display:none">
+<div id="panel" class="app-layout channel-home" style="display:none">
   <aside class="sidebar">
     <div class="nav-caption">WORKSPACE</div>
     <nav class="dash-nav" aria-label="Main navigation">
@@ -105,14 +105,13 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
   </aside>
   <main class="main-content">
     <section class="page-view active" id="overview">
-      <div class="page-heading"><div><div class="page-kicker">WORKSPACE OVERVIEW</div><h1>Overview</h1><p>Quick view of your Channel messaging activity.</p></div></div>
-      <div class="summary-grid">
-        <div class="summary-item"><span>PENDING MESSAGES</span><b id="pendingCount">0</b></div>
-        <div class="summary-item"><span>SENT MESSAGES</span><b id="sentCount">0</b></div>
-        <div class="summary-item"><span>REJECTED MESSAGES</span><b id="rejectedCount">0</b></div>
-        <div class="summary-item"><span>AI AUTOPOST</span><b id="aiStateCount">--</b></div>
+      <div class="page-heading"><div><div class="page-kicker">MAKER-TECH CHANNEL OPERATIONS</div><h1 id="overviewTitle">Chagua Channel</h1><p id="overviewDescription">Kila Channel ina sehemu yake ya kusimamia posts, AI Assistant, AutoPost na ujumbe.</p></div></div>
+      <div id="channelPicker" class="channel-home-grid">
+        <article class="channel-home-card"><div class="page-kicker">CHANNEL 01</div><h2>MAKER-TECH AND ONLINE SERVICES</h2><p>Simamia maudhui, matangazo na taarifa za huduma za kidijitali.</p><button onclick="openChannel('maker-tech')">FUNGUA DASHBOARD →</button><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></article>
+        <article class="channel-home-card"><div class="page-kicker">CHANNEL 02</div><h2>LIPA SUPERVISOR VODACOM</h2><p>Simamia mauzo, hamasa na mafunzo kwa wasimamizi na mawakala.</p><button onclick="openChannel('lipa-supervisor')">FUNGUA DASHBOARD →</button><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></article>
       </div>
-      <section class="card"><h3>Your managed Channels</h3><p>Channels mbili zinazodhibitiwa na dashboard hii. Chagua unayotaka kuandalia ujumbe.</p><div class="channel-grid"><div class="channel-card"><b>MAKER-TECH AND ONLINE SERVICES</b><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></div><div class="channel-card"><b>LIPA SUPERVISOR VODACOM</b><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua WhatsApp Channel ↗</a></div></div><p style="margin-top:14px"><button onclick="showView('assistant')">ZUNGUMZA NA AI</button><button onclick="showView('compose')">TENGENEZA POST</button></p></section>
+      <div id="channelOverview" style="display:none"><div class="summary-grid"><div class="summary-item"><span>PENDING MESSAGES</span><b id="pendingCount">0</b></div><div class="summary-item"><span>SENT MESSAGES</span><b id="sentCount">0</b></div><div class="summary-item"><span>REJECTED MESSAGES</span><b id="rejectedCount">0</b></div><div class="summary-item"><span>AI AUTOPOST</span><b id="aiStateCount">--</b></div></div><section class="card"><h3 id="activeChannelName">Channel Dashboard</h3><p id="activeChannelDescription">Muhtasari wa shughuli za Channel hii pekee.</p><button onclick="showView('assistant')">AI ASSISTANT</button><button onclick="showView('compose')">TENGENEZA POST</button><button onclick="showView('queue')">ANGALIA FOLENI</button></section></div>
+
     </section>
     <section class="page-view" id="assistant">
       <div class="page-heading"><div><div class="page-kicker">MAKER-TECH CONTENT PARTNER</div><h1>AI Content Assistant</h1><p>Zungumza na AI kuhusu mada, ratiba na ujumbe wa kuweka kwenye Channel zako.</p></div></div>
@@ -133,8 +132,8 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
     <section class="page-view" id="channels">
       <div class="page-heading"><div><div class="page-kicker">CHANNEL MANAGEMENT</div><h1>WhatsApp Channels</h1><p>Channels mbili zilizounganishwa kwenye dashboard hii.</p></div></div>
       <div class="channel-grid">
-        <div class="channel-card"><b>MAKER-TECH AND ONLINE SERVICES</b><p class="small">Taarifa za teknolojia na huduma za kidijitali.</p><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
-        <div class="channel-card"><b>LIPA SUPERVISOR VODACOM</b><p class="small">Mauzo, huduma kwa wateja na hamasa kwa mawakala.</p><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
+        <div class="channel-card" data-managed-channel="maker-tech"><b>MAKER-TECH AND ONLINE SERVICES</b><p class="small">Taarifa za teknolojia na huduma za kidijitali.</p><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
+        <div class="channel-card" data-managed-channel="lipa-supervisor"><b>LIPA SUPERVISOR VODACOM</b><p class="small">Mauzo, huduma kwa wateja na hamasa kwa mawakala.</p><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
       </div>
     </section>
     <section class="page-view" id="connection">
@@ -169,17 +168,22 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
 <script>
 let key = "";
 let aiConversation = [];
-const AI_CHAT_STORAGE_KEY = "maker-channel-messages-ai-chat-v1";
+let activeChannelId = null;
+const CHANNEL_INFO = {
+  "maker-tech": {name:"MAKER-TECH AND ONLINE SERVICES", short:"MAKER-TECH", description:"Taarifa za teknolojia, bidhaa na huduma za kidijitali.", link:"https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28"},
+  "lipa-supervisor": {name:"LIPA SUPERVISOR VODACOM", short:"LIPA SUPERVISOR", description:"Mauzo, huduma kwa wateja, mbinu za kazi na hamasa kwa mawakala.", link:"https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s"}
+};
+const AI_CHAT_STORAGE_KEY = "maker-channel-messages-ai-chat-v2";
 
 function loadAiConversation() {
   try {
-    const saved = JSON.parse(localStorage.getItem(AI_CHAT_STORAGE_KEY) || "[]");
+    const saved = JSON.parse(localStorage.getItem(AI_CHAT_STORAGE_KEY + ":" + (activeChannelId || "general")) || "[]");
     aiConversation = Array.isArray(saved) ? saved.filter(item => item && ["user","assistant"].includes(item.role) && typeof item.content === "string").slice(-24) : [];
   } catch { aiConversation = []; }
   renderAiConversation();
 }
 function saveAiConversation() {
-  try { localStorage.setItem(AI_CHAT_STORAGE_KEY, JSON.stringify(aiConversation.slice(-24))); } catch {}
+  try { localStorage.setItem(AI_CHAT_STORAGE_KEY + ":" + (activeChannelId || "general"), JSON.stringify(aiConversation.slice(-24))); } catch {}
 }
 function renderAiConversation() {
   const windowEl = document.getElementById("aiChatWindow");
@@ -189,12 +193,13 @@ function renderAiConversation() {
   windowEl.scrollTop = windowEl.scrollHeight;
 }
 function useAiDraft() {
+  if (activeChannelId) document.getElementById("composeChannel").value = activeChannelId;
   const latest = [...aiConversation].reverse().find(item => item.role === "assistant");
   if (!latest || !latest.content.trim()) {
     document.getElementById("aiChatStatus").textContent = "Omba AI iandae rasimu kwanza.";
     return;
   }
-  const channelId = document.getElementById("assistantChannel").value;
+  const channelId = activeChannelId || document.getElementById("assistantChannel").value;
   document.getElementById("composeChannel").value = channelId;
   document.getElementById("title").value = "AI CONTENT DRAFT";
   document.getElementById("message").value = latest.content;
@@ -220,7 +225,7 @@ async function sendAiChat() {
   button.textContent = "INAFIKIRIA...";
   document.getElementById("aiChatStatus").textContent = "AI inajibu...";
   try {
-    const channelName = document.getElementById("assistantChannel").selectedOptions[0]?.textContent || "";
+    const channelName = CHANNEL_INFO[activeChannelId]?.name || document.getElementById("assistantChannel").selectedOptions[0]?.textContent || "";
     const messages = aiConversation.slice(-16).map(item => ({...item}));
     if (messages.length && messages[messages.length - 1].role === "user") {
       messages[messages.length - 1].content = "Channel inayozungumziwa: " + channelName + "\n\n" + messages[messages.length - 1].content;
@@ -241,12 +246,63 @@ async function sendAiChat() {
   }
 }
 
+function openChannel(channelId) {
+  if (!CHANNEL_INFO[channelId]) return;
+  activeChannelId = channelId;
+  document.getElementById("panel").classList.remove("channel-home");
+  document.getElementById("channelPicker").style.display = "none";
+  document.getElementById("channelOverview").style.display = "block";
+  document.getElementById("overviewTitle").textContent = CHANNEL_INFO[channelId].short + " Dashboard";
+  document.getElementById("overviewDescription").textContent = CHANNEL_INFO[channelId].description;
+  document.getElementById("activeChannelName").textContent = CHANNEL_INFO[channelId].name;
+  document.getElementById("activeChannelDescription").textContent = "Hapa unasimamia " + CHANNEL_INFO[channelId].name + " pekee.";
+  document.getElementById("channelBack").style.display = "inline-block";
+  ["assistantChannel","composeChannel","aiAutoChannel"].forEach(id => { const el=document.getElementById(id); if(el){el.value=channelId;el.disabled=true;} });
+  loadAiConversation();
+  loadMessages();
+  loadAiSettings();
+  showView("overview");
+}
+function returnToChannels() {
+  activeChannelId = null;
+  document.getElementById("panel").classList.add("channel-home");
+  document.getElementById("channelPicker").style.display = "grid";
+  document.getElementById("channelOverview").style.display = "none";
+  document.getElementById("channelBack").style.display = "none";
+  ["assistantChannel","composeChannel","aiAutoChannel"].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=false; });
+  showView("overview");
+}
+
 function showView(viewId) {
   const valid = ["overview","assistant","channels","connection","autopost","compose","queue"];
   if (!valid.includes(viewId)) viewId = "overview";
   document.querySelectorAll(".page-view").forEach(view => view.classList.toggle("active", view.id === viewId));
   document.querySelectorAll(".dash-nav a").forEach(link => link.classList.toggle("active", link.dataset.view === viewId));
-  if (history.replaceState) history.replaceState(null, "", "#" + viewId);
+  if (viewId === "channels" && activeChannelId) {
+    document.querySelectorAll("[data-managed-channel]").forEach(card => {
+      card.style.display = card.dataset.managedChannel === activeChannelId ? "block" : "none";
+    });
+  }
+  if (activeChannelId) {
+    const short = CHANNEL_INFO[activeChannelId].short;
+    const headings = {
+      assistant: ["AI ASSISTANT", "AI Assistant — " + short],
+      channels: ["CHANNEL DETAILS", "Channel Details"],
+      connection: ["BOT CONNECTION", "Connection"],
+      autopost: ["AUTOPOST SETTINGS", "AutoPost — " + short],
+      compose: ["MESSAGE EDITOR", "Compose — " + short],
+      queue: ["MESSAGE QUEUE", "Queue — " + short]
+    };
+    const heading = headings[viewId];
+    const page = document.getElementById(viewId);
+    if (heading && page) {
+      const kicker = page.querySelector(".page-kicker");
+      const title = page.querySelector(".page-heading h1");
+      if (kicker) kicker.textContent = heading[0] + " · " + short;
+      if (title) title.textContent = heading[1];
+    }
+  }
+  if (history.replaceState) history.replaceState(null, "", activeChannelId ? "#" + activeChannelId + "/" + viewId : "#overview");
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("DOMContentLoaded", () => {
@@ -307,7 +363,7 @@ async function login() {
 async function saveMessage() {
   const title = document.getElementById("title").value.trim();
   const text = document.getElementById("message").value.trim();
-  const channelId = document.getElementById("composeChannel").value;
+  const channelId = activeChannelId || document.getElementById("composeChannel").value;
 
   if(!text) {
     alert("Write a message first.");
@@ -374,7 +430,7 @@ async function loadAiSettings() {
     document.getElementById("aiEnabled").checked = settings.enabled === true;
     document.getElementById("aiStateCount").textContent = settings.enabled === true ? "ON" : "OFF";
     document.getElementById("aiInterval").value = settings.intervalMinutes || 240;
-    document.getElementById("aiAutoChannel").value = settings.channelId || "lipa-supervisor";
+    document.getElementById("aiAutoChannel").value = activeChannelId || settings.channelId || "lipa-supervisor";
     const last = settings.lastPostedAt ? new Date(settings.lastPostedAt).toLocaleString() : "No post has been sent yet.";
     const scheduler = settings.schedulerRunning ? "RUNNING" : "STOPPED";
     const whatsapp = settings.whatsappConnected ? "CONNECTED" : "NOT CONNECTED";
@@ -391,7 +447,7 @@ async function loadAiSettings() {
 async function saveAiSettings() {
   const enabled = document.getElementById("aiEnabled").checked;
   const intervalMinutes = Number(document.getElementById("aiInterval").value);
-  const channelId = document.getElementById("aiAutoChannel").value;
+  const channelId = activeChannelId || document.getElementById("aiAutoChannel").value;
   if (!Number.isInteger(intervalMinutes) || intervalMinutes < 240 || intervalMinutes > 10080) {
     document.getElementById("aiSettingsResult").textContent = "Enter an interval between 240 and 10,080 minutes.";
     return;
@@ -410,7 +466,8 @@ async function saveAiSettings() {
 
 async function loadMessages() {
   try {
-    const items = await api("/api/messages");
+    const allItems = await api("/api/messages");
+    const items = activeChannelId ? allItems.filter(item => (item.channelId || "lipa-supervisor") === activeChannelId) : allItems;
     const container = document.getElementById("messages");
     const count = status => items.filter(item => String(item.status || "pending").toLowerCase() === status).length;
     document.getElementById("pendingCount").textContent = count("pending");
@@ -418,7 +475,7 @@ async function loadMessages() {
     document.getElementById("rejectedCount").textContent = count("rejected");
 
     if(!items.length) {
-      container.innerHTML = "<p>No messages yet.</p>";
+      container.innerHTML = '<div class="empty-state">Bado hakuna ujumbe wa ' + escapeHtml(CHANNEL_INFO[activeChannelId]?.name || "Channel hii") + '.</div>';
       return;
     }
 
