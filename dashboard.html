@@ -132,8 +132,8 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
     <section class="page-view" id="channels">
       <div class="page-heading"><div><div class="page-kicker">CHANNEL MANAGEMENT</div><h1>WhatsApp Channels</h1><p>Channels mbili zilizounganishwa kwenye dashboard hii.</p></div></div>
       <div class="channel-grid">
-        <div class="channel-card"><b>MAKER-TECH AND ONLINE SERVICES</b><p class="small">Taarifa za teknolojia na huduma za kidijitali.</p><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
-        <div class="channel-card"><b>LIPA SUPERVISOR VODACOM</b><p class="small">Mauzo, huduma kwa wateja na hamasa kwa mawakala.</p><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
+        <div class="channel-card" data-managed-channel="maker-tech"><b>MAKER-TECH AND ONLINE SERVICES</b><p class="small">Taarifa za teknolojia na huduma za kidijitali.</p><a href="https://whatsapp.com/channel/0029VbChGL7Id7nSC7r26Y28" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
+        <div class="channel-card" data-managed-channel="lipa-supervisor"><b>LIPA SUPERVISOR VODACOM</b><p class="small">Mauzo, huduma kwa wateja na hamasa kwa mawakala.</p><a href="https://whatsapp.com/channel/0029VbBxpbWGehEFobmStf1s" target="_blank" rel="noopener">Fungua Channel ↗</a></div>
       </div>
     </section>
     <section class="page-view" id="connection">
@@ -278,6 +278,11 @@ function showView(viewId) {
   if (!valid.includes(viewId)) viewId = "overview";
   document.querySelectorAll(".page-view").forEach(view => view.classList.toggle("active", view.id === viewId));
   document.querySelectorAll(".dash-nav a").forEach(link => link.classList.toggle("active", link.dataset.view === viewId));
+  if (viewId === "channels" && activeChannelId) {
+    document.querySelectorAll("[data-managed-channel]").forEach(card => {
+      card.style.display = card.dataset.managedChannel === activeChannelId ? "block" : "none";
+    });
+  }
   if (activeChannelId) {
     const short = CHANNEL_INFO[activeChannelId].short;
     const headings = {
