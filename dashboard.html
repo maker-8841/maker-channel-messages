@@ -68,6 +68,32 @@ button:hover{filter:brightness(1.13)}button:disabled{opacity:.55;cursor:wait}
 @media(max-width:900px){.app-layout{grid-template-columns:190px minmax(0,1fr)}.sidebar{padding:20px 10px}.main-content{padding:22px 18px 50px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .channel-back{font-size:9px;padding:8px 10px}.channel-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.channel-home-card{background:linear-gradient(145deg,#122a40,#0b1a2a);border:1px solid #31516d;border-radius:18px;padding:22px;min-width:0}.channel-home-card h2{font-size:19px;margin:0 0 8px}.channel-home-card p{font-size:12px;line-height:1.65;color:#9fb3c8;min-height:40px}.channel-home-card button{width:100%;margin:10px 0 0;padding:14px}.channel-home-card a{display:inline-block;color:#70c7ff;font-size:11px;margin-top:12px}.channel-home .sidebar{display:none}.channel-home .main-content{grid-column:1/-1;max-width:1000px;margin:0 auto;width:100%}.channel-home .page-heading h1{font-size:28px}.channel-context{display:none}.channel-back{white-space:nowrap}@media(max-width:650px){.channel-home-grid{grid-template-columns:1fr}.channel-home-card{padding:18px}.channel-home .main-content{padding-top:28px}.app-header{height:64px;padding:0 15px}.brand-mark{width:34px;height:34px}.brand-title{font-size:12px}.brand-sub{font-size:9px}.header-status{font-size:9px;padding:7px 9px}.app-layout{display:block;min-height:calc(100vh - 64px)}.sidebar{position:fixed;z-index:30;left:0;right:0;bottom:0;top:auto;height:auto;padding:7px 7px calc(7px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid #29415a;background:#091523f5;backdrop-filter:blur(14px)}.nav-caption,.sidebar-foot{display:none}.dash-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.dash-nav a{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 1px;border-radius:9px;font-size:7px;letter-spacing:0;text-align:center}.dash-nav a .nav-icon{font-size:16px;width:auto}.main-content{padding:22px 13px calc(96px + env(safe-area-inset-bottom))}.page-heading{align-items:flex-start;margin-bottom:16px}.page-heading h1{font-size:21px}.card{padding:16px;border-radius:14px}.summary-grid{gap:8px}.summary-item{padding:13px}.summary-item b{font-size:22px}#messages,#aiPostHistory{grid-template-columns:1fr}}
 @media(max-width:360px){.dash-nav a{font-size:6px}.dash-nav a .nav-icon{font-size:14px}.summary-item span{font-size:8px}.summary-item{padding:11px}}
+
+/* Responsive channel workspace: keep the dashboard full-width on every screen. */
+.app-layout:not(.channel-home){width:100%;max-width:1440px;grid-template-columns:230px minmax(0,1fr)}
+.app-layout:not(.channel-home)>.main-content{width:100%;min-width:0;max-width:none;margin:0}
+#channelOverview{display:block;width:100%;max-width:none;min-width:0}
+#channelOverview>.summary-grid{width:100%;grid-template-columns:repeat(4,minmax(0,1fr))}
+#channelOverview>.card{width:100%;max-width:none}
+@media(max-width:760px){
+  .app-layout:not(.channel-home){display:block!important;width:100%!important;max-width:none!important;min-height:calc(100vh - 64px)}
+  .app-layout:not(.channel-home)>.main-content{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:22px 16px calc(108px + env(safe-area-inset-bottom))!important}
+  #channelOverview{display:block!important;width:100%!important;max-width:none!important}
+  #channelOverview>.summary-grid{display:grid!important;width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+  #channelOverview>.card{width:100%!important;max-width:none!important;margin:0 0 16px!important}
+  #channelOverview>.card button{min-height:44px}
+  .page-heading{width:100%;max-width:none}
+  .app-header{gap:8px;padding-left:12px;padding-right:12px}
+  .brand{min-width:0;flex:1}
+  .brand-title{font-size:11px;line-height:1.2}
+  #channelBack{flex-shrink:0}
+  .header-status{max-width:112px;line-height:1.25;text-align:center}
+}
+@media(min-width:761px){
+  .app-layout:not(.channel-home)>.main-content{padding-left:clamp(22px,3vw,42px);padding-right:clamp(22px,3vw,42px)}
+  #channelOverview>.card{max-width:none}
+}
+
 </style>
 </head>
 <body>
