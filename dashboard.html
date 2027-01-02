@@ -189,7 +189,7 @@ async function saveMessage() {
   const text = document.getElementById("message").value.trim();
 
   if(!text) {
-    alert("Andika ujumbe kwanza");
+    alert("Write a message first.");
     return;
   }
 
@@ -257,7 +257,7 @@ async function loadAiSettings() {
     const scheduler = settings.schedulerRunning ? "RUNNING" : "STOPPED";
     const whatsapp = settings.whatsappConnected ? "CONNECTED" : "NOT CONNECTED";
     const error = settings.lastError ? " | LAST ERROR: " + settings.lastError : "";
-    document.getElementById("aiSettingsStatus").textContent = "AutoPost: " + (settings.enabled ? "ENABLED" : "DISABLED") + " | Scheduler: " + scheduler + " | WhatsApp: " + whatsapp + " | Interval: every " + settings.intervalMinutes + " minutes | Previous interval: " + settings.intervalMinutes + " | Post ya mwisho: " + last + error;
+    document.getElementById("aiSettingsStatus").textContent = "AutoPost: " + (settings.enabled ? "ENABLED" : "DISABLED") + " | Scheduler: " + scheduler + " | WhatsApp: " + whatsapp + " | Interval: every " + settings.intervalMinutes + " minutes | Last post: " + last + error;
     document.getElementById("aiSettingsResult").textContent = "";
     const history = Array.isArray(settings.recentPosts) ? settings.recentPosts : [];
     document.getElementById("aiPostHistory").innerHTML = history.length ? history.map(post => `<div class="message"><b>${escapeHtml(post.title)}</b><p>${escapeHtml(post.content || "")}</p><span class="small">${escapeHtml(post.status)} | ${escapeHtml(post.sentAt || post.failedAt || "Not confirmed")}${post.language ? " | " + escapeHtml(post.language) : ""}${post.error ? " | ERROR: " + escapeHtml(post.error) : ""}</span></div>`).join("") : "<p class=\"small\">No AI AutoPost activity yet.</p>";
